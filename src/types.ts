@@ -37,29 +37,49 @@ export interface CollectorResult {
   }>;
 }
 
+const NormalizedTextSchema = z
+  .union([
+    z.string(),
+    z.array(z.string()).transform((parts) => parts.map((p) => p.trim()).filter(Boolean).join("；")),
+  ])
+  .transform((s) => s.trim())
+  .pipe(z.string().min(1));
+
+const NormalizedItemIdSchema = z
+  .string()
+  .transform((id) => id.trim().replace(/^\[+|\]+$/g, ""));
+
+const NormalizedTagsSchema = z
+  .union([z.array(z.string()), z.null(), z.undefined()])
+  .transform((arr) =>
+    Array.isArray(arr)
+      ? arr.map((t) => t.trim()).filter(Boolean).slice(0, 4)
+      : []
+  );
+
 export const DigestGithubItemSchema = z.object({
-  itemId: z.string(),
-  name: z.string().min(1),
-  tagline: z.string().min(1),
-  highlights: z.string().min(1),
-  tags: z.array(z.string()).max(4).default([]),
+  itemId: NormalizedItemIdSchema,
+  name: NormalizedTextSchema,
+  tagline: NormalizedTextSchema,
+  highlights: NormalizedTextSchema,
+  tags: NormalizedTagsSchema,
 });
 
 export const DigestNewsItemSchema = z.object({
-  itemId: z.string(),
-  title: z.string().min(1),
-  summary: z.string().min(1),
-  impact: z.string().min(1),
-  tags: z.array(z.string()).max(3).default([]),
+  itemId: NormalizedItemIdSchema,
+  title: NormalizedTextSchema,
+  summary: NormalizedTextSchema,
+  impact: NormalizedTextSchema,
+  tags: NormalizedTagsSchema,
 });
 
 export const LlmDigestDraftSchema = z.object({
-  headline: z.string().min(4),
-  editorLead: z.string().min(10),
+  headline: NormalizedTextSchema,
+  editorLead: NormalizedTextSchema,
   github: z.array(DigestGithubItemSchema).default([]),
   ai: z.array(DigestNewsItemSchema).default([]),
   news: z.array(DigestNewsItemSchema).default([]),
-  dailyTakeaway: z.string().min(10),
+  dailyTakeaway: NormalizedTextSchema,
 });
 
 export type LlmDigestDraft = z.infer<typeof LlmDigestDraftSchema>;
