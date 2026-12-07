@@ -56,8 +56,8 @@
     "SITE_URL": "https://daily.pasule.com",
     // "workers-ai" (default, zero external keys) | "gemini" | "openai-compatible"
     "LLM_PROVIDER": "workers-ai",
-    "WORKERS_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
-    "WORKERS_AI_FALLBACK_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "WORKERS_AI_FALLBACK_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
     "GEMINI_MODEL": "gemini-2.5-flash",
     // "cloudflare" (default, native send_email binding) | "resend"
     "EMAIL_PROVIDER": "cloudflare",

@@ -81,14 +81,15 @@ async function runWorkersAiModel(
   const input: Record<string, unknown> = {
     messages,
     temperature: 0.3,
+    response_format: { type: "json_object" },
   };
 
   // Some Workers AI models (e.g. qwen3.8-27b) disallow max_tokens; only send when safe
   if (!model.includes("qwen3.8")) {
-    input["max_tokens"] = 4096;
+    input["max_tokens"] = 6144;
   }
 
-  // Keep reasoning lightweight on Gemma 4 so latency and Neuron usage stay minimal
+  // Keep reasoning lightweight on Gemma 4 if manually configured
   if (model.includes("gemma-4")) {
     input["reasoning_effort"] = "low";
   }
@@ -103,16 +104,21 @@ async function runWorkersAiModel(
     throw new Error(`Workers AI model ${model} returned empty output`);
   }
 
-  return { text, provider: "workers-ai", model };
+  // Validate JSON right here so malformed outputs immediately trigger fallback model
+  const extracted = extractJsonObjectString(text);
+  JSON.parse(extracted);
+
+  return { text: extracted, provider: "workers-ai", model };
 }
 
 async function callWorkersAi(
   env: AppEnv,
   messages: ChatMessage[]
 ): Promise<LlmCompletionResult> {
-  const primaryModel: string = env.WORKERS_AI_MODEL || "@cf/google/gemma-4-26b-a4b-it";
+  const primaryModel: string =
+    env.WORKERS_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
   const fallbackModel: string =
-    env.WORKERS_AI_FALLBACK_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+    env.WORKERS_AI_FALLBACK_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct";
 
   try {
     return await runWorkersAiModel(env, primaryModel, messages);
