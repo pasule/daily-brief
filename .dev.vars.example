@@ -1,0 +1,22 @@
+# Copy this file to .dev.vars for local development with `npm run dev`.
+# For production, inject secrets using `npx wrangler secret put <KEY>`.
+
+# Required for sending emails (comma-separated for multiple verified recipients)
+RECIPIENT_EMAIL=you@example.com
+
+# Required to protect /api/admin/* endpoints (generate with `openssl rand -hex 32`)
+ADMIN_TOKEN=replace-with-a-strong-random-token
+
+# Optional: GitHub Personal Access Token (increases GitHub Search API rate limit)
+# GITHUB_TOKEN=
+
+# Optional: Only needed if switching LLM_PROVIDER to "gemini" (free key from https://aistudio.google.com)
+# GEMINI_API_KEY=
+
+# Optional: Only needed if switching LLM_PROVIDER to "openai-compatible" (e.g. DeepSeek, OpenAI, OpenRouter)
+# OPENAI_API_KEY=
+# OPENAI_BASE_URL=https://api.deepseek.com/v1
+# OPENAI_MODEL=deepseek-chat
+
+# Optional: Only needed if switching EMAIL_PROVIDER to "resend"
+# RESEND_API_KEY=

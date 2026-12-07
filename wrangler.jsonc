@@ -1,0 +1,64 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "daily-brief",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  // 00:00 UTC = 08:00 Beijing Time (UTC+8) every day
+  "triggers": {
+    "crons": ["0 0 * * *"]
+  },
+  "workflows": [
+    {
+      "name": "daily-digest-workflow",
+      "binding": "DAILY_DIGEST_WORKFLOW",
+      "class_name": "DailyDigestWorkflow"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "daily-brief-db",
+      // Replace with your real D1 database ID after running `npx wrangler d1 create daily-brief-db`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+      // Uncomment `"remote": true` if you want `wrangler dev` to send real emails via your onboarded domain
+    }
+  ],
+  "vars": {
+    "SITE_TITLE": "每日热点简报",
+    "SITE_SUBTITLE": "GitHub · AI · 全球时事精选",
+    "SITE_URL": "https://daily.yourdomain.com",
+    // "workers-ai" (default, zero external keys) | "gemini" | "openai-compatible"
+    "LLM_PROVIDER": "workers-ai",
+    "WORKERS_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "WORKERS_AI_FALLBACK_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    // "cloudflare" (default, native send_email binding) | "resend"
+    "EMAIL_PROVIDER": "cloudflare",
+    "EMAIL_FROM": "digest@yourdomain.com",
+    "EMAIL_FROM_NAME": "每日热点简报",
+    "TIMEZONE_OFFSET_HOURS": "8",
+    "DEDUP_DAYS": "10"
+  }
+}

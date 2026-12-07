@@ -1,0 +1,29 @@
+{
+  "name": "daily-brief",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated daily GitHub, AI, and world news editorial digest running on Cloudflare Workers, Workflows, Workers AI, D1, and Email Service.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:scheduled": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply daily-brief-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply daily-brief-db --remote"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.0.0",
+    "hono": "^4.7.0",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "latest",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0",
+    "wrangler": "latest"
+  }
+}
