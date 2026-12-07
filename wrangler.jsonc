@@ -26,12 +26,17 @@
       "class_name": "DailyDigestWorkflow"
     }
   ],
+  "routes": [
+    {
+      "pattern": "daily.pasule.com",
+      "custom_domain": true
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "daily-brief-db",
-      // Replace with your real D1 database ID after running `npx wrangler d1 create daily-brief-db`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5b2571d4-9fb0-4ef2-bd0e-237aef50696d",
       "migrations_dir": "migrations"
     }
   ],
@@ -48,7 +53,7 @@
   "vars": {
     "SITE_TITLE": "每日热点简报",
     "SITE_SUBTITLE": "GitHub · AI · 全球时事精选",
-    "SITE_URL": "https://daily.yourdomain.com",
+    "SITE_URL": "https://daily.pasule.com",
     // "workers-ai" (default, zero external keys) | "gemini" | "openai-compatible"
     "LLM_PROVIDER": "workers-ai",
     "WORKERS_AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
@@ -56,7 +61,7 @@
     "GEMINI_MODEL": "gemini-2.5-flash",
     // "cloudflare" (default, native send_email binding) | "resend"
     "EMAIL_PROVIDER": "cloudflare",
-    "EMAIL_FROM": "digest@yourdomain.com",
+    "EMAIL_FROM": "digest@pasule.com",
     "EMAIL_FROM_NAME": "每日热点简报",
     "TIMEZONE_OFFSET_HOURS": "8",
     "DEDUP_DAYS": "10"
