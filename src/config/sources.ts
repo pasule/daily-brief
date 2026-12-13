@@ -16,7 +16,7 @@ export interface RssFeedConfig {
  * Add, remove, or toggle any RSS feed here without touching collector logic.
  */
 export const RSS_FEEDS: RssFeedConfig[] = [
-  // ======================== AI 热点 ========================
+  // ======================== AI 前沿 ========================
   {
     id: "openai-news",
     name: "OpenAI News",
@@ -72,7 +72,72 @@ export const RSS_FEEDS: RssFeedConfig[] = [
     enabled: true,
   },
 
-  // ======================== 时事新闻 ========================
+  // ======================== 技术资讯（Java/Spring · 前端 · 云原生 · 开发工具） ========================
+  {
+    id: "spring-blog",
+    name: "Spring Blog",
+    url: "https://spring.io/blog.atom",
+    category: "tech",
+    maxItems: 8,
+    weight: 1.5,
+    enabled: true,
+  },
+  {
+    id: "infoq-news",
+    name: "InfoQ",
+    url: "https://feed.infoq.com/",
+    category: "tech",
+    maxItems: 10,
+    weight: 1.4,
+    enabled: true,
+  },
+  {
+    id: "cloudflare-blog",
+    name: "Cloudflare Blog",
+    url: "https://blog.cloudflare.com/rss/",
+    category: "tech",
+    maxItems: 8,
+    weight: 1.4,
+    enabled: true,
+  },
+  {
+    id: "github-changelog",
+    name: "GitHub Changelog",
+    url: "https://github.blog/changelog/feed/",
+    category: "tech",
+    maxItems: 8,
+    weight: 1.3,
+    enabled: true,
+  },
+  {
+    id: "web-dev-blog",
+    name: "web.dev",
+    url: "https://web.dev/static/blog/feed.xml",
+    category: "tech",
+    maxItems: 8,
+    weight: 1.2,
+    enabled: true,
+  },
+  {
+    id: "postgresql-news",
+    name: "PostgreSQL News",
+    url: "https://www.postgresql.org/news.rss",
+    category: "tech",
+    maxItems: 6,
+    weight: 1.3,
+    enabled: true,
+  },
+  {
+    id: "kubernetes-blog",
+    name: "Kubernetes Blog",
+    url: "https://kubernetes.io/feed.xml",
+    category: "tech",
+    maxItems: 6,
+    weight: 1.2,
+    enabled: true,
+  },
+
+  // ======================== 全球时事 ========================
   {
     id: "bbc-chinese",
     name: "BBC 中文",
@@ -142,14 +207,16 @@ export const COLLECTOR_LIMITS = {
   /** Max candidate items per category sent to the LLM editorial stage */
   maxCandidatesPerCategory: {
     github: 16,
-    ai: 20,
-    news: 20,
+    ai: 18,
+    tech: 16,
+    news: 18,
   },
   /** Target item counts in the final daily digest */
   targetOutputPerCategory: {
     github: 5,
-    ai: 6,
-    news: 6,
+    ai: 5,
+    tech: 4,
+    news: 5,
   },
   /** Only consider RSS/API items published within the last N hours */
   maxItemAgeHours: 72,
@@ -161,3 +228,6 @@ export const COLLECTOR_LIMITS = {
 
 export const AI_KEYWORDS_REGEX =
   /\b(ai|llm|llms|gpt|claude|gemini|openai|anthropic|deepmind|deepseek|qwen|llama|mistral|xai|grok|agent|agentic|mcp|rag|diffusion|transformer|multimodal|vlm|inference|gpu|nvidia|cuda|hugging\s*face|benchmark|reasoning|fine-?tun|open\s*weights|model\s*release|copilot|cursor)\b/i;
+
+export const TECH_KEYWORDS_REGEX =
+  /\b(java|jvm|spring\s*boot|spring|kotlin|jdk|maven|gradle|postgres|postgresql|sqlite|mysql|redis|kafka|docker|kubernetes|k8s|helm|terraform|cloudflare|wasm|webassembly|typescript|react|vite|next\.?js|tailwind|css|node\.?js|bun|deno|rust|golang|go\s+1\.|linux|kernel|git|github|vscode|jetbrains|ci\/cd|observability|opentelemetry|graphql|grpc|http\/3)\b/i;

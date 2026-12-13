@@ -5,6 +5,7 @@ import { jaccardSimilarity, normalizeTitleTokens } from "../utils/text";
 export interface DeduplicatedCandidates {
   github: RawItem[];
   ai: RawItem[];
+  tech: RawItem[];
   news: RawItem[];
   stats: {
     rawTotal: number;
@@ -17,8 +18,11 @@ export interface DeduplicatedCandidates {
 const PREFIX_BY_CATEGORY: Record<Category, string> = {
   github: "gh",
   ai: "ai",
+  tech: "tc",
   news: "nw",
 };
+
+const ALL_CATEGORIES: readonly Category[] = ["github", "ai", "tech", "news"];
 
 function computeRankingScore(item: RawItem, nowMs: number): number {
   let score = item.score ?? 50;
@@ -39,10 +43,15 @@ function computeRankingScore(item: RawItem, nowMs: number): number {
 /**
  * Deduplicates items across sources (exact canonical URL hash + fuzzy title Jaccard),
  * filters out items already sent within the configured lookback window, ranks candidates,
- * and assigns short deterministic IDs (gh-1, ai-1, nw-1) for LLM grounding.
+ * and assigns short deterministic IDs (gh-1, ai-1, tc-1, nw-1) for LLM grounding.
  */
 export function deduplicateAndRankCandidates(
-  byCategory: Record<Category, RawItem[]>,
+  byCategory: {
+    github: RawItem[];
+    ai: RawItem[];
+    tech?: RawItem[];
+    news: RawItem[];
+  },
   seenHashes: Set<string>,
   now = new Date()
 ): DeduplicatedCandidates {
@@ -57,10 +66,11 @@ export function deduplicateAndRankCandidates(
   const result: Record<Category, RawItem[]> = {
     github: [],
     ai: [],
+    tech: [],
     news: [],
   };
 
-  for (const category of ["github", "ai", "news"] as const) {
+  for (const category of ALL_CATEGORIES) {
     const rawItems = byCategory[category] ?? [];
     rawTotal += rawItems.length;
 
@@ -107,7 +117,10 @@ export function deduplicateAndRankCandidates(
     const selected =
       uniqueFresh.length >= 3
         ? uniqueFresh.slice(0, cap)
-        : [...uniqueFresh, ...fallbackRepeated].slice(0, Math.min(cap, Math.max(5, uniqueFresh.length)));
+        : [...uniqueFresh, ...fallbackRepeated].slice(
+            0,
+            Math.min(cap, Math.max(5, uniqueFresh.length))
+          );
 
     const prefix = PREFIX_BY_CATEGORY[category];
     result[category] = selected.map((item, idx) => ({
@@ -122,7 +135,11 @@ export function deduplicateAndRankCandidates(
       rawTotal,
       filteredByHistory,
       filteredByDuplicate,
-      selectedTotal: result.github.length + result.ai.length + result.news.length,
+      selectedTotal:
+        result.github.length +
+        result.ai.length +
+        result.tech.length +
+        result.news.length,
     },
   };
 }

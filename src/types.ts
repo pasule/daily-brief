@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-export type Category = "github" | "ai" | "news";
+export type Category = "github" | "ai" | "tech" | "news";
 
 export interface RawItem {
-  /** Short deterministic ID assigned during pipeline (e.g. "gh-1", "ai-3") */
+  /** Short deterministic ID assigned during pipeline (e.g. "gh-1", "ai-3", "tc-2", "nw-1") */
   id: string;
   category: Category;
   title: string;
@@ -18,7 +18,10 @@ export interface RawItem {
   meta?: {
     stars?: number;
     todayStars?: number;
+    forks?: number;
     language?: string;
+    license?: string;
+    pushedAt?: string;
     topics?: string[];
     points?: number;
     comments?: number;
@@ -45,6 +48,20 @@ const NormalizedTextSchema = z
   .transform((s) => s.trim())
   .pipe(z.string().min(1));
 
+const OptionalTextSchema = z
+  .union([
+    z.string(),
+    z.array(z.string()).transform((parts) => parts.map((p) => p.trim()).filter(Boolean).join("；")),
+    z.null(),
+    z.undefined(),
+  ])
+  .transform((val) => {
+    if (typeof val !== "string") return undefined;
+    const trimmed = val.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  })
+  .optional();
+
 const NormalizedItemIdSchema = z
   .string()
   .transform((id) => id.trim().replace(/^\[+|\]+$/g, ""));
@@ -53,71 +70,251 @@ const NormalizedTagsSchema = z
   .union([z.array(z.string()), z.null(), z.undefined()])
   .transform((arr) =>
     Array.isArray(arr)
-      ? arr.map((t) => t.trim()).filter(Boolean).slice(0, 4)
+      ? arr.map((t) => t.trim()).filter(Boolean).slice(0, 5)
       : []
   );
+
+const NormalizedStringListSchema = z
+  .union([z.array(z.string()), z.null(), z.undefined()])
+  .transform((arr) =>
+    Array.isArray(arr)
+      ? arr.map((t) => t.trim()).filter(Boolean).slice(0, 6)
+      : []
+  );
+
+export const KeyMetricSchema = z.object({
+  label: NormalizedTextSchema,
+  value: NormalizedTextSchema,
+});
+
+export const TopHighlightSchema = z.object({
+  title: NormalizedTextSchema,
+  category: NormalizedTextSchema,
+  summary: NormalizedTextSchema,
+  anchorId: OptionalTextSchema,
+});
 
 export const DigestGithubItemSchema = z.object({
   itemId: NormalizedItemIdSchema,
   name: NormalizedTextSchema,
   tagline: NormalizedTextSchema,
   highlights: NormalizedTextSchema,
+  coreFeatures: NormalizedStringListSchema.optional(),
+  useCases: OptionalTextSchema,
+  devPerspective: OptionalTextSchema,
+  whyTrending: OptionalTextSchema,
   tags: NormalizedTagsSchema,
 });
 
-export const DigestNewsItemSchema = z.object({
+export const DigestAiItemSchema = z.object({
   itemId: NormalizedItemIdSchema,
   title: NormalizedTextSchema,
+  subCategory: OptionalTextSchema,
+  summary: NormalizedTextSchema,
+  keyMetrics: z.array(KeyMetricSchema).optional(),
+  improvements: OptionalTextSchema,
+  impact: NormalizedTextSchema,
+  devFocus: OptionalTextSchema,
+  tags: NormalizedTagsSchema,
+});
+
+export const DigestTechItemSchema = z.object({
+  itemId: NormalizedItemIdSchema,
+  title: NormalizedTextSchema,
+  subCategory: OptionalTextSchema,
   summary: NormalizedTextSchema,
   impact: NormalizedTextSchema,
+  devFocus: OptionalTextSchema,
   tags: NormalizedTagsSchema,
+});
+
+export const DigestWorldNewsItemSchema = z.object({
+  itemId: NormalizedItemIdSchema,
+  title: NormalizedTextSchema,
+  subCategory: OptionalTextSchema,
+  locationTime: OptionalTextSchema,
+  stakeholders: NormalizedStringListSchema.optional(),
+  summary: NormalizedTextSchema,
+  background: OptionalTextSchema,
+  perspectives: OptionalTextSchema,
+  impact: NormalizedTextSchema,
+  followUp: OptionalTextSchema,
+  tags: NormalizedTagsSchema,
+});
+
+export const DeepDiveTimelineEventSchema = z.object({
+  date: NormalizedTextSchema,
+  event: NormalizedTextSchema,
+});
+
+export const DeepDiveAngleSchema = z.object({
+  angle: NormalizedTextSchema,
+  detail: NormalizedTextSchema,
+});
+
+export const DeepDiveSchema = z.object({
+  title: NormalizedTextSchema,
+  category: NormalizedTextSchema,
+  sourceItemId: OptionalTextSchema,
+  summary: NormalizedTextSchema,
+  timeline: z.array(DeepDiveTimelineEventSchema).optional().default([]),
+  keyAngles: z.array(DeepDiveAngleSchema).optional().default([]),
+  takeaway: NormalizedTextSchema,
 });
 
 export const LlmDigestDraftSchema = z.object({
   headline: NormalizedTextSchema,
   editorLead: NormalizedTextSchema,
+  topHighlights: z.array(TopHighlightSchema).optional().default([]),
   github: z.array(DigestGithubItemSchema).default([]),
-  ai: z.array(DigestNewsItemSchema).default([]),
-  news: z.array(DigestNewsItemSchema).default([]),
+  ai: z.array(DigestAiItemSchema).default([]),
+  tech: z.array(DigestTechItemSchema).optional().default([]),
+  news: z.array(DigestWorldNewsItemSchema).default([]),
+  deepDive: DeepDiveSchema.optional(),
   dailyTakeaway: NormalizedTextSchema,
 });
 
 export type LlmDigestDraft = z.infer<typeof LlmDigestDraftSchema>;
+
+export interface KeyMetric {
+  label: string;
+  value: string;
+}
+
+export interface TopHighlight {
+  title: string;
+  category: string;
+  summary: string;
+  anchorId?: string;
+}
 
 export interface VerifiedGithubItem {
   itemId: string;
   name: string;
   tagline: string;
   highlights: string;
+  coreFeatures?: string[];
+  useCases?: string;
+  devPerspective?: string;
+  whyTrending?: string;
   tags: string[];
   url: string;
+  releaseUrl?: string;
   source: string;
   stars?: number;
   todayStars?: number;
+  /** Deterministic daily growth percentage calculated from stars & todayStars */
+  growthRate?: number;
+  forks?: number;
   language?: string;
+  license?: string;
+  pushedAt?: string;
 }
 
-export interface VerifiedNewsItem {
+export interface VerifiedAiItem {
   itemId: string;
   title: string;
+  subCategory?: string;
   summary: string;
+  keyMetrics?: KeyMetric[];
+  improvements?: string;
   impact: string;
+  devFocus?: string;
   tags: string[];
   url: string;
   source: string;
   publishedAt?: string;
 }
 
+export interface VerifiedTechItem {
+  itemId: string;
+  title: string;
+  subCategory?: string;
+  summary: string;
+  impact: string;
+  devFocus?: string;
+  tags: string[];
+  url: string;
+  source: string;
+  publishedAt?: string;
+}
+
+export interface VerifiedWorldNewsItem {
+  itemId: string;
+  title: string;
+  subCategory?: string;
+  locationTime?: string;
+  stakeholders?: string[];
+  /** Confirmed objective facts */
+  summary: string;
+  background?: string;
+  /** Stakeholder responses and positions */
+  perspectives?: string;
+  /** AI editorial analysis / potential impact */
+  impact: string;
+  followUp?: string;
+  tags: string[];
+  url: string;
+  source: string;
+  publishedAt?: string;
+}
+
+/** Alias retained for backward compatibility with older tests/consumers */
+export type VerifiedNewsItem = VerifiedWorldNewsItem;
+
+export interface VerifiedDeepDive {
+  title: string;
+  category: string;
+  sourceItemId?: string;
+  sourceUrl?: string;
+  sourceName?: string;
+  summary: string;
+  timeline: Array<{ date: string; event: string }>;
+  keyAngles: Array<{ angle: string; detail: string }>;
+  takeaway: string;
+}
+
 export interface DigestContent {
   digestDate: string;
   displayDate: string;
+  issueNumber?: number;
+  readTimeMinutes?: number;
   headline: string;
   editorLead: string;
+  topHighlights?: TopHighlight[];
   github: VerifiedGithubItem[];
-  ai: VerifiedNewsItem[];
-  news: VerifiedNewsItem[];
+  ai: VerifiedAiItem[];
+  tech?: VerifiedTechItem[];
+  news: VerifiedWorldNewsItem[];
+  deepDive?: VerifiedDeepDive;
   dailyTakeaway: string;
+  sourceList?: string[];
   generatedAt: string;
+}
+
+export interface RepoStarPoint {
+  date: string;
+  stars: number;
+  todayStars: number;
+  forks?: number;
+}
+
+export interface RepoTrendSeries {
+  repoName: string;
+  language?: string;
+  url: string;
+  points: RepoStarPoint[];
+}
+
+export interface DigestHistoryStat {
+  digestDate: string;
+  headline: string;
+  githubCount: number;
+  aiCount: number;
+  techCount: number;
+  newsCount: number;
+  totalItems: number;
+  totalTodayStars: number;
 }
 
 export interface DigestRecord {
@@ -159,7 +356,7 @@ export interface DigestWorkflowParams {
 
 /**
  * Secret bindings injected via `wrangler secret put` or `.dev.vars`.
- * Non-secret bindings (AI, DB, EMAIL, DAILY_DIGEST_WORKFLOW, vars) come from
+ * Non-secret bindings (AI, DB, EMAIL, ASSETS, DAILY_DIGEST_WORKFLOW, vars) come from
  * the generated `Env` type created by `npm run cf-typegen`.
  */
 export interface SecretBindings {
@@ -173,4 +370,4 @@ export interface SecretBindings {
   RESEND_API_KEY?: string;
 }
 
-export type AppEnv = Env & SecretBindings;
+export type AppEnv = Env & SecretBindings & { ASSETS?: Fetcher };

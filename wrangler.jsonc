@@ -4,6 +4,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-06",
   "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/digest/*/email"]
+  },
   "observability": {
     "enabled": true,
     "logs": {
@@ -52,7 +58,7 @@
   ],
   "vars": {
     "SITE_TITLE": "每日热点简报",
-    "SITE_SUBTITLE": "GitHub · AI · 全球时事精选",
+    "SITE_SUBTITLE": "GitHub · AI · 技术资讯 · 全球时事精选",
     "SITE_URL": "https://daily.pasule.com",
     // "workers-ai" (default, zero external keys) | "gemini" | "openai-compatible"
     "LLM_PROVIDER": "workers-ai",

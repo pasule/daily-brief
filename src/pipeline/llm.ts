@@ -85,7 +85,7 @@ async function runWorkersAiModel(
 
   // Some Workers AI models (e.g. qwen3.8-27b) disallow max_tokens; only send when safe
   if (!model.includes("qwen3.8")) {
-    input["max_tokens"] = 6144;
+    input["max_tokens"] = 8192;
   }
 
   // Keep reasoning lightweight on reasoning-capable models for speed and low Neuron usage
@@ -171,7 +171,7 @@ async function callGemini(
       contents: [{ role: "user", parts: [{ text: userMsg }] }],
       generationConfig: {
         temperature: 0.3,
-        maxOutputTokens: 4096,
+        maxOutputTokens: 8192,
         responseMimeType: "application/json",
       },
     }),
@@ -223,7 +223,7 @@ async function callOpenAiCompatible(
       model,
       messages,
       temperature: 0.3,
-      max_tokens: 4096,
+      max_tokens: 8192,
       response_format: { type: "json_object" },
     }),
     signal: AbortSignal.timeout(45_000),

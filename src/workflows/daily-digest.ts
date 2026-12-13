@@ -6,6 +6,7 @@ import {
 import { collectAiHotspots } from "../collectors/ai";
 import { collectGithubHotspots } from "../collectors/github";
 import { collectWorldNews } from "../collectors/news";
+import { collectTechNews } from "../collectors/tech";
 import { sendDigestEmail, sendFailureAlertEmail } from "../notifiers/email";
 import { deduplicateAndRankCandidates } from "../pipeline/dedup";
 import {
@@ -14,10 +15,13 @@ import {
 } from "../pipeline/editorial";
 import {
   finishWorkflowRun,
+  getNextIssueNumber,
   getRecentSeenHashes,
+  getRepoStarHistory,
   markItemsSeen,
   recordWorkflowRunStart,
   saveDigest,
+  saveRepoSnapshots,
   updateDigestEmailStatus,
 } from "../storage/repository";
 import { renderDigestEmail } from "../templates/email";
@@ -48,7 +52,7 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
     });
 
     try {
-      // Step 1: Collect from all three domains with independent retries
+      // Step 1: Collect from all four domains with independent retries
       const githubCollected = await step.do(
         "collect-github-hotspots",
         {
@@ -67,6 +71,15 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
         async () => collectAiHotspots()
       );
 
+      const techCollected = await step.do(
+        "collect-tech-news",
+        {
+          retries: { limit: 3, delay: "5 seconds", backoff: "exponential" },
+          timeout: "60 seconds",
+        },
+        async () => collectTechNews()
+      );
+
       const newsCollected = await step.do(
         "collect-world-news",
         {
@@ -76,23 +89,45 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
         async () => collectWorldNews()
       );
 
-      // Step 2: Deduplicate against recent D1 history and rank candidates
+      // Step 2: Deduplicate against recent D1 history, rank candidates, and record daily GitHub snapshots
       const candidates = await step.do("deduplicate-and-rank", async () => {
         const seenHashes = payload.skipDedup
           ? new Set<string>()
           : await getRecentSeenHashes(this.env.DB, dedupDays);
 
-        return deduplicateAndRankCandidates(
+        const ranked = deduplicateAndRankCandidates(
           {
             github: githubCollected.items,
             ai: aiCollected.items,
+            tech: techCollected.items,
             news: newsCollected.items,
           },
           seenHashes
         );
+
+        // Record daily GitHub snapshots for all collected repos so 7-day star trend charts build over time
+        await saveRepoSnapshots(
+          this.env.DB,
+          githubCollected.items.map((item) => ({
+            name: item.title,
+            stars: item.meta?.stars,
+            todayStars: item.meta?.todayStars,
+            forks: item.meta?.forks,
+            language: item.meta?.language,
+            license: item.meta?.license,
+            url: item.url,
+          })),
+          digestDate
+        );
+
+        return ranked;
       });
 
-      // Step 3: Curate and write the editorial digest using LLM (with safe fallback)
+      const issueNumber = await step.do("compute-issue-number", async () =>
+        getNextIssueNumber(this.env.DB, digestDate)
+      );
+
+      // Step 3: Curate and write the structured editorial JSON using LLM (with safe fallback)
       let editorial;
       try {
         editorial = await step.do(
@@ -104,9 +139,11 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
           async () =>
             generateDailyDigestContent(this.env, {
               digestDate,
+              issueNumber,
               candidates: {
                 github: candidates.github,
                 ai: candidates.ai,
+                tech: candidates.tech,
                 news: candidates.news,
               },
             })
@@ -124,21 +161,32 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
           buildFallbackDigest({
             digestDate,
             displayDate: formatDisplayDateZh(digestDate),
+            issueNumber,
             candidates: {
               github: candidates.github,
               ai: candidates.ai,
+              tech: candidates.tech,
               news: candidates.news,
             },
           })
         );
       }
 
-      // Step 4: Render responsive email HTML/text and persist archive + dedup records to D1
+      // Step 4: Render React Email HTML/text and persist archive + dedup records to D1
       const rendered = await step.do("render-and-persist-digest", async () => {
-        const email = renderDigestEmail(editorial.content, {
+        const repoTrends = await getRepoStarHistory(
+          this.env.DB,
+          editorial.content.github.map((g) => g.name),
+          digestDate,
+          7
+        );
+
+        const email = await renderDigestEmail(editorial.content, {
           siteTitle: this.env.SITE_TITLE || "每日热点简报",
-          siteSubtitle: this.env.SITE_SUBTITLE || "GitHub · AI · 全球时事精选",
+          siteSubtitle:
+            this.env.SITE_SUBTITLE || "GitHub · AI · 技术资讯 · 全球时事精选",
           siteUrl: this.env.SITE_URL || "https://daily.yourdomain.com",
+          repoTrends,
         });
 
         await saveDigest(this.env.DB, {
@@ -208,6 +256,7 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
 
       const summaryStats = {
         digestDate,
+        issueNumber,
         dryRun: Boolean(payload.dryRun),
         llmProvider: editorial.llmProvider,
         llmModel: editorial.llmModel,
@@ -215,12 +264,14 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
         publishedCounts: {
           github: editorial.content.github.length,
           ai: editorial.content.ai.length,
+          tech: editorial.content.tech?.length ?? 0,
           news: editorial.content.news.length,
         },
         email: emailResult,
         sources: {
           github: githubCollected.sourceStats,
           ai: aiCollected.sourceStats,
+          tech: techCollected.sourceStats,
           news: newsCollected.sourceStats,
         },
       };
@@ -234,6 +285,7 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
           message: "daily_digest_workflow_succeeded",
           workflowId,
           digestDate,
+          issueNumber,
           emailStatus: emailResult.status,
           llmModel: editorial.llmModel,
         })
