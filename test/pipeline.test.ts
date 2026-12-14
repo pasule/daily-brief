@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { parseGithubTrendingHtml } from "../src/collectors/github";
 import { parseRssXml } from "../src/collectors/rss";
 import type { RssFeedConfig } from "../src/config/sources";
+import {
+  JAVA_KNOWLEDGE_BANK,
+  JAVA_KNOWLEDGE_DOMAINS,
+} from "../src/data/java-knowledge";
+import { LEETCODE_HOT_100 } from "../src/data/leetcode-hot100";
 import { deduplicateAndRankCandidates } from "../src/pipeline/dedup";
 import {
   computeStarGrowthRate,
@@ -11,6 +16,7 @@ import {
   extractJsonObjectString,
   extractWorkersAiText,
 } from "../src/pipeline/llm";
+import { buildDeterministicStudyModule } from "../src/pipeline/study";
 import { renderDigestEmail } from "../src/templates/email";
 import type { RawItem } from "../src/types";
 import { timingSafeVerifyToken } from "../src/utils/crypto";
@@ -357,9 +363,47 @@ describe("Deduplication, LLM Extraction, Grounding & React Email Rendering", () 
     expect(rendered.html).toContain("热门项目近 7 日 Star 增长趋势");
     expect(rendered.html).toContain("Spring Boot 虚拟线程生产调优指南发布");
     expect(rendered.html).toContain("今日深度解读");
+    expect(rendered.html).toContain("力扣 Hot 100（每日 2 题）与 Java 后端核心知识");
     expect(rendered.html).toContain("https://daily.example.com/digest/2026-12-07");
     expect(rendered.text).toContain("https://github.com/acme/agent-kit");
     expect(rendered.text).toContain("【04. 技术资讯与工程生态】");
     expect(rendered.text).toContain("【06. 今日深度解读】");
+    expect(rendered.text).toContain("【07. 力扣 Hot 100（每日 2 题）与 Java 后端知识点");
+  });
+
+  it("curates all 100 unique LeetCode Hot 100 problems and all 10 Java domains with deterministic daily rotation", () => {
+    expect(LEETCODE_HOT_100).toHaveLength(100);
+    const uniqueNums = new Set(LEETCODE_HOT_100.map((p) => p.number));
+    const uniqueSlugs = new Set(LEETCODE_HOT_100.map((p) => p.slug));
+    expect(uniqueNums.size).toBe(100);
+    expect(uniqueSlugs.size).toBe(100);
+
+    const requiredDomains = [
+      "Spring Boot",
+      "Redis",
+      "Jenkins",
+      "MySQL",
+      "数据库索引",
+      "MQ",
+      "Docker",
+      "Java 基础",
+      "计算机网络",
+      "操作系统",
+    ];
+    expect([...JAVA_KNOWLEDGE_DOMAINS]).toEqual(requiredDomains);
+    for (const domain of requiredDomains) {
+      expect(
+        JAVA_KNOWLEDGE_BANK.filter((c) => c.domain === domain).length
+      ).toBeGreaterThanOrEqual(4);
+    }
+
+    const day0 = buildDeterministicStudyModule("2026-12-07");
+    const day1 = buildDeterministicStudyModule("2026-12-08");
+    expect(day0.leetcode).toHaveLength(2);
+    expect(day1.leetcode).toHaveLength(2);
+    expect(day0.leetcode[0]?.number).not.toBe(day1.leetcode[0]?.number);
+    expect(day0.leetcode[0]?.url).toMatch(/^https:\/\/leetcode\.cn\/problems\//);
+    expect(day0.javaTopics).toHaveLength(3);
+    expect(new Set(day0.javaTopics.map((j) => j.domain)).size).toBe(3);
   });
 });

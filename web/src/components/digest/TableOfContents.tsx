@@ -55,7 +55,17 @@ export function TableOfContents({
         content.deepDive
           ? { id: "sec-deep-dive", num: "06", label: "今日深度解读", count: null }
           : null,
-        { id: "sec-takeaway", num: "07", label: "主编洞察与来源", count: null },
+        content.studyModule
+          ? {
+              id: "sec-study",
+              num: "07",
+              label: "力扣与 Java 八股",
+              count:
+                content.studyModule.leetcode.length +
+                content.studyModule.javaTopics.length,
+            }
+          : null,
+        { id: "sec-takeaway", num: "08", label: "主编洞察与来源", count: null },
       ].filter(Boolean) as Array<{
         id: string;
         num: string;

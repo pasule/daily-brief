@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Newspaper } from "lucide-react";
+import { BarChart3, BookOpen, GraduationCap, Newspaper } from "lucide-react";
 import { ReadingProgress } from "@/components/reactbits";
 import { CommandPalette } from "@/components/uisdk/CommandPalette";
 import { QuickArchiveDrawer } from "@/components/uisdk/QuickArchiveDrawer";
@@ -38,6 +38,12 @@ export function Navbar({
 }: NavbarProps) {
   const navItems = [
     { href: "/", label: "今日头版", icon: Newspaper, active: currentPath === "/" },
+    {
+      href: "/study",
+      label: "刷题八股",
+      icon: GraduationCap,
+      active: currentPath.startsWith("/study"),
+    },
     {
       href: "/archive",
       label: "往期归档",

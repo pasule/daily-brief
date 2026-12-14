@@ -18,6 +18,7 @@ import { ArchivePage } from "@/pages/ArchivePage";
 import { DigestDetailPage } from "@/pages/DigestDetailPage";
 import { HomePage } from "@/pages/HomePage";
 import { InsightsPage } from "@/pages/InsightsPage";
+import { StudyBankPage } from "@/pages/StudyBankPage";
 import type { DigestSummaryRow, SiteMeta } from "@/types/digest";
 
 interface RouteState {
@@ -145,6 +146,10 @@ export function App() {
         page={archivePage}
         onNavigate={navigate}
       />
+    );
+  } else if (route.pathname === "/study" || route.pathname === "/study/") {
+    pageNode = (
+      <StudyBankPage onNavigate={navigate} onSiteMetaLoaded={handleSiteMeta} />
     );
   } else if (route.pathname === "/insights" || route.pathname === "/insights/") {
     pageNode = (

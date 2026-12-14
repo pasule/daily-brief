@@ -13,6 +13,7 @@ import {
   buildFallbackDigest,
   generateDailyDigestContent,
 } from "../pipeline/editorial";
+import { generateDailyStudyModule } from "../pipeline/study";
 import {
   finishWorkflowRun,
   getNextIssueNumber,
@@ -171,6 +172,17 @@ export class DailyDigestWorkflow extends WorkflowEntrypoint<
           })
         );
       }
+
+      // Step 3.5: Enrich today's LeetCode Hot 100 (2 problems) + Java backend study module
+      const studyModule = await step.do(
+        "generate-daily-study-module",
+        {
+          retries: { limit: 2, delay: "5 seconds", backoff: "exponential" },
+          timeout: "90 seconds",
+        },
+        async () => generateDailyStudyModule(this.env, digestDate)
+      );
+      editorial.content.studyModule = studyModule;
 
       // Step 4: Render React Email HTML/text and persist archive + dedup records to D1
       const rendered = await step.do("render-and-persist-digest", async () => {

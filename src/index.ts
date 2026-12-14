@@ -6,6 +6,10 @@ import { collectWorldNews } from "./collectors/news";
 import { collectTechNews } from "./collectors/tech";
 import { deduplicateAndRankCandidates } from "./pipeline/dedup";
 import {
+  buildDeterministicStudyModule,
+  getFullStudyBank,
+} from "./pipeline/study";
+import {
   getAdjacentDigestDates,
   getDigestByDate,
   getDigestHistoryStats,
@@ -76,6 +80,8 @@ async function buildDigestDetailPayload(
       ...content,
       issueNumber,
       tech: content.tech ?? [],
+      studyModule:
+        content.studyModule ?? buildDeterministicStudyModule(record.digest_date),
     },
     prevDate: adjacent.prevDate,
     nextDate: adjacent.nextDate,
@@ -196,6 +202,18 @@ app.get("/api/trends", async (c) => {
     historyStats,
     topRepos,
     repoTrends,
+  });
+});
+
+app.get("/api/study/bank", (c) => {
+  const tzOffset = Number(c.env.TIMEZONE_OFFSET_HOURS ?? "8") || 8;
+  const requestedDate = (c.req.query("date") ?? "").trim();
+  const digestDate = DATE_PARAM_REGEX.test(requestedDate)
+    ? requestedDate
+    : getDigestDate(tzOffset);
+  return c.json({
+    siteMeta: getSiteMeta(c.env),
+    ...getFullStudyBank(digestDate),
   });
 });
 

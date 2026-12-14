@@ -16,6 +16,7 @@ import {
 import { formatDisplayDateZh } from "../utils/date";
 import { truncate } from "../utils/text";
 import { extractJsonObjectString, generateEditorialCompletion } from "./llm";
+import { buildDeterministicStudyModule } from "./study";
 
 export interface EditorialGenerationResult {
   content: DigestContent;
@@ -396,6 +397,7 @@ export function groundDraftWithCandidates(params: {
     tech: verifiedTech,
     news: verifiedNews,
     deepDive: verifiedDeepDive,
+    studyModule: buildDeterministicStudyModule(params.digestDate),
     dailyTakeaway: params.draft.dailyTakeaway,
     sourceList,
     generatedAt: (params.now ?? new Date()).toISOString(),
@@ -501,6 +503,7 @@ export function buildFallbackDigest(params: {
     ai: verifiedAi,
     tech: verifiedTech,
     news: verifiedNews,
+    studyModule: buildDeterministicStudyModule(params.digestDate),
     dailyTakeaway:
       "本期为自动降级汇总版（模型响应格式异常时的兜底输出），已保留全部核验原文链接与热度指标。",
     sourceList: [...new Set(selectedRawItems.map((i) => i.source).filter(Boolean))],

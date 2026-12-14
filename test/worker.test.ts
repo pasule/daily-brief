@@ -257,6 +257,26 @@ describe("Worker HTTP, React Email & D1 Archive Integration", () => {
     expect(apiData.digestDate).toBe("2026-12-07");
     expect(apiData.issueNumber).toBe(1);
     expect(apiData.content.github).toHaveLength(1);
+    expect(apiData.content.studyModule?.leetcode).toHaveLength(2);
+    expect(apiData.content.studyModule?.javaTopics).toHaveLength(3);
+
+    const studyBankRes = await exports.default.fetch(
+      "http://example.com/api/study/bank?date=2026-12-14"
+    );
+    expect(studyBankRes.status).toBe(200);
+    const studyBankData = (await studyBankRes.json()) as {
+      leetcodeTotal: number;
+      leetcode: Array<{ number: number }>;
+      javaDomains: string[];
+      javaTopics: Array<{ id: string }>;
+      today: { leetcode: Array<{ number: number }>; javaTopics: Array<{ id: string }> };
+    };
+    expect(studyBankData.leetcodeTotal).toBe(100);
+    expect(studyBankData.leetcode).toHaveLength(100);
+    expect(studyBankData.javaDomains).toHaveLength(10);
+    expect(studyBankData.javaTopics.length).toBeGreaterThanOrEqual(40);
+    expect(studyBankData.today.leetcode).toHaveLength(2);
+    expect(studyBankData.today.javaTopics).toHaveLength(3);
 
     const trendsRes = await exports.default.fetch("http://example.com/api/trends");
     expect(trendsRes.status).toBe(200);

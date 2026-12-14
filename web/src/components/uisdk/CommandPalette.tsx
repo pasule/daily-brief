@@ -33,6 +33,7 @@ import {
   Cpu,
   GitBranch,
   Globe,
+  GraduationCap,
   Moon,
   Newspaper,
   Search,
@@ -93,6 +94,10 @@ export function CommandPalette({
     }
     if (value === "nav-insights") {
       onNavigate("/insights");
+      return;
+    }
+    if (value === "nav-study") {
+      onNavigate("/study");
       return;
     }
     if (value.startsWith("sec-")) {
@@ -184,6 +189,33 @@ export function CommandPalette({
                       <CommandItemText>今日头版 · 最新一期简报</CommandItemText>
                     </CommandItem>
                     <CommandItem
+                      value="nav-study"
+                      keywords={[
+                        "力扣",
+                        "leetcode",
+                        "hot100",
+                        "刷题",
+                        "八股",
+                        "java",
+                        "spring",
+                        "redis",
+                        "mysql",
+                        "索引",
+                        "mq",
+                        "docker",
+                        "jenkins",
+                        "计网",
+                        "操作系统",
+                      ]}
+                    >
+                      <CommandItemIcon>
+                        <GraduationCap className="h-4 w-4 text-primary" />
+                      </CommandItemIcon>
+                      <CommandItemText>
+                        刷题八股 · 力扣 Hot 100 &amp; Java 10 大专题库
+                      </CommandItemText>
+                    </CommandItem>
+                    <CommandItem
                       value="nav-archive"
                       keywords={["历史", "搜索", "archive"]}
                     >
@@ -251,6 +283,29 @@ export function CommandPalette({
                         <Sparkles className="h-4 w-4 text-primary" />
                       </CommandItemIcon>
                       <CommandItemText>06 / 今日深度解读</CommandItemText>
+                    </CommandItem>
+                    <CommandItem
+                      value="sec-study"
+                      keywords={[
+                        "力扣",
+                        "hot100",
+                        "算法",
+                        "java",
+                        "spring",
+                        "redis",
+                        "mysql",
+                        "mq",
+                        "docker",
+                        "jenkins",
+                        "八股",
+                      ]}
+                    >
+                      <CommandItemIcon>
+                        <GraduationCap className="h-4 w-4 text-[#2B4C7E] dark:text-[#6F94CC]" />
+                      </CommandItemIcon>
+                      <CommandItemText>
+                        07 / 今日力扣 2 题与 Java 核心知识
+                      </CommandItemText>
                     </CommandItem>
                   </CommandGroup>
 

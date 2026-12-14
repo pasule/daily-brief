@@ -14,6 +14,7 @@ import { DeepDiveSection } from "./DeepDiveSection";
 import { DigestCharts } from "./DigestCharts";
 import { DigestHero } from "./DigestHero";
 import { GithubSection } from "./GithubSection";
+import { StudyModuleSection } from "./StudyModuleSection";
 import { TableOfContents } from "./TableOfContents";
 import { TechSection } from "./TechSection";
 import { TopHighlights } from "./TopHighlights";
@@ -92,6 +93,12 @@ export function DigestView({
             {content.deepDive && (
               <TabsTrigger value="deep-dive">深度解读</TabsTrigger>
             )}
+            {content.studyModule && (
+              <TabsTrigger value="study">
+                力扣与 Java ({content.studyModule.leetcode.length}+
+                {content.studyModule.javaTopics.length})
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <span className="hidden font-mono text-xs text-muted-foreground xl:inline">
@@ -126,13 +133,20 @@ export function DigestView({
                 <DeepDiveSection deepDive={content.deepDive} />
               )}
 
-              {/* 07. Closing Editorial Note & @ui-sdk/react/collapsible Sources */}
+              {content.studyModule && (
+                <StudyModuleSection
+                  studyModule={content.studyModule}
+                  onNavigate={onNavigate}
+                />
+              )}
+
+              {/* 08. Closing Editorial Note & @ui-sdk/react/collapsible Sources */}
               <AnimatedContent>
                 <section id="sec-takeaway" className="scroll-mt-28 space-y-5">
                   <SpotlightCard className="border-primary/25 bg-card p-6 sm:p-8">
                     <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-primary">
                       <Sparkles className="h-4 w-4" />
-                      07 / 主编闭卷观察 · DAILY TAKEAWAY
+                      08 / 主编闭卷观察 · DAILY TAKEAWAY
                     </div>
                     <p className="font-editorial mt-3 text-base font-medium leading-[1.9] text-foreground sm:text-lg">
                       {content.dailyTakeaway}
@@ -211,6 +225,17 @@ export function DigestView({
           <TabsContent value="deep-dive" className="mt-7">
             <div className="mx-auto max-w-4xl">
               <DeepDiveSection deepDive={content.deepDive} />
+            </div>
+          </TabsContent>
+        )}
+
+        {content.studyModule && (
+          <TabsContent value="study" className="mt-7">
+            <div className="mx-auto max-w-4xl">
+              <StudyModuleSection
+                studyModule={content.studyModule}
+                onNavigate={onNavigate}
+              />
             </div>
           </TabsContent>
         )}

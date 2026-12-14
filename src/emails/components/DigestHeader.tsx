@@ -15,6 +15,7 @@ export interface DigestHeaderProps {
   hasTech: boolean;
   hasNews: boolean;
   hasDeepDive: boolean;
+  hasStudy?: boolean;
 }
 
 export function DigestHeader({
@@ -31,6 +32,7 @@ export function DigestHeader({
   hasTech,
   hasNews,
   hasDeepDive,
+  hasStudy = false,
 }: DigestHeaderProps) {
   const issueLabel = issueNumber
     ? `NO. ${String(issueNumber).padStart(3, "0")}`
@@ -42,6 +44,7 @@ export function DigestHeader({
     hasTech ? { label: "技术资讯", href: `${permalink}#sec-tech` } : null,
     hasNews ? { label: "全球时事", href: `${permalink}#sec-news` } : null,
     hasDeepDive ? { label: "深度解读", href: `${permalink}#sec-deep-dive` } : null,
+    hasStudy ? { label: "力扣与 Java 八股", href: `${permalink}#sec-study` } : null,
   ].filter((item): item is { label: string; href: string } => Boolean(item));
 
   return (

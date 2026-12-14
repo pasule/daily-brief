@@ -8,6 +8,7 @@ import { EmailFooter } from "./components/EmailFooter";
 import { EmailLayout } from "./components/EmailLayout";
 import { GithubCard } from "./components/GithubCard";
 import { SectionTitle } from "./components/SectionTitle";
+import { StudyModuleEmail } from "./components/StudyModuleEmail";
 import { TechNewsCard } from "./components/TechNewsCard";
 import { Timeline } from "./components/Timeline";
 import { TrendChart } from "./components/TrendChart";
@@ -33,6 +34,7 @@ export function DailyBriefEmail({
   const permalink = `${cleanSiteUrl}/digest/${content.digestDate}`;
   const archiveUrl = `${cleanSiteUrl}/archive`;
   const insightsUrl = `${cleanSiteUrl}/insights`;
+  const studyUrl = `${cleanSiteUrl}/study`;
   const techItems = content.tech ?? [];
   const totalTodayStars = content.github.reduce(
     (sum, item) => sum + (item.todayStars ?? 0),
@@ -59,6 +61,7 @@ export function DailyBriefEmail({
         hasTech={techItems.length > 0}
         hasNews={content.news.length > 0}
         hasDeepDive={Boolean(content.deepDive)}
+        hasStudy={Boolean(content.studyModule)}
       />
 
       {/* 01. KPI Stat Cards */}
@@ -151,7 +154,12 @@ export function DailyBriefEmail({
       {/* 06. Today's Deep Dive + Timeline */}
       {content.deepDive && <Timeline deepDive={content.deepDive} />}
 
-      {/* 07. Daily Takeaway & Footer */}
+      {/* 07. LeetCode Hot 100 (2/day) & Java Backend Knowledge */}
+      {content.studyModule && (
+        <StudyModuleEmail studyModule={content.studyModule} studyUrl={studyUrl} />
+      )}
+
+      {/* 08. Daily Takeaway & Footer */}
       <EmailFooter
         dailyTakeaway={content.dailyTakeaway}
         sourceList={content.sourceList}

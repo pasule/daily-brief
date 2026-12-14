@@ -133,6 +133,37 @@ function buildPlainTextDigest(
     textLines.push("");
   }
 
+  if (content.studyModule) {
+    textLines.push(
+      `【07. 力扣 Hot 100（每日 2 题）与 Java 后端知识点 · ${content.studyModule.dayLabel}】`,
+      ""
+    );
+    for (const p of content.studyModule.leetcode) {
+      textLines.push(
+        `[力扣 #${p.number}] ${p.title} (${p.difficulty} · ${p.topic})`
+      );
+      textLines.push(`   题意：${p.prompt}`);
+      textLines.push(
+        `   思路：${p.approach}（时间 ${p.timeComplexity} / 空间 ${p.spaceComplexity}）`
+      );
+      textLines.push(`   避坑：${p.pitfalls}`);
+      textLines.push(`   题目链接：${p.url}`);
+      textLines.push("");
+    }
+    for (const j of content.studyModule.javaTopics) {
+      textLines.push(`[${j.domain} · ${j.frequency}] ${j.title}`);
+      textLines.push(`   核心原理：${j.corePrinciple}`);
+      for (const pt of j.keyPoints) {
+        textLines.push(`   - ${pt}`);
+      }
+      if (j.interviewQAs[0]) {
+        textLines.push(`   高频面试：${j.interviewQAs[0].q}`);
+        textLines.push(`   参考答法：${j.interviewQAs[0].a}`);
+      }
+      textLines.push("");
+    }
+  }
+
   textLines.push(
     "【主编洞察】",
     content.dailyTakeaway,

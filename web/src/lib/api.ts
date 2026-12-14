@@ -2,6 +2,7 @@ import type {
   ArchiveListResponse,
   DigestDetailResponse,
   LatestDigestResponse,
+  StudyBankResponse,
   TrendsAnalyticsResponse,
 } from "@/types/digest";
 
@@ -47,4 +48,12 @@ export function fetchTrendsAnalytics(
   signal?: AbortSignal
 ): Promise<TrendsAnalyticsResponse> {
   return fetchJson<TrendsAnalyticsResponse>("/api/trends", signal);
+}
+
+export function fetchStudyBank(
+  date?: string,
+  signal?: AbortSignal
+): Promise<StudyBankResponse> {
+  const qs = date ? `?date=${encodeURIComponent(date)}` : "";
+  return fetchJson<StudyBankResponse>(`/api/study/bank${qs}`, signal);
 }

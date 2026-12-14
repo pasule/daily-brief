@@ -89,6 +89,55 @@ export interface VerifiedDeepDive {
   takeaway: string;
 }
 
+export interface DailyLeetCodeItem {
+  hotIndex: number;
+  number: number;
+  slug: string;
+  title: string;
+  difficulty: "简单" | "中等" | "困难";
+  topic: string;
+  url: string;
+  prompt: string;
+  approach: string;
+  timeComplexity: string;
+  spaceComplexity: string;
+  pitfalls: string;
+  javaSnippet: string;
+  interviewTip?: string;
+}
+
+export interface DailyJavaKnowledgeItem {
+  id: string;
+  domain: string;
+  title: string;
+  frequency: "高频必考" | "核心进阶" | "架构实战";
+  corePrinciple: string;
+  keyPoints: string[];
+  pitfall: string;
+  interviewQAs: Array<{ q: string; a: string }>;
+  tags: string[];
+  dailyFollowUp?: string;
+}
+
+export interface DailyStudyModule {
+  dayLabel: string;
+  hot100StartIndex: number;
+  hot100Total: number;
+  leetcode: DailyLeetCodeItem[];
+  javaTopics: DailyJavaKnowledgeItem[];
+}
+
+export interface StudyBankResponse {
+  siteMeta: SiteMeta;
+  digestDate: string;
+  today: DailyStudyModule;
+  leetcodeTotal: number;
+  leetcodeTopics: string[];
+  leetcode: DailyLeetCodeItem[];
+  javaDomains: string[];
+  javaTopics: DailyJavaKnowledgeItem[];
+}
+
 export interface DigestContent {
   digestDate: string;
   displayDate: string;
@@ -102,6 +151,7 @@ export interface DigestContent {
   tech?: VerifiedTechItem[];
   news: VerifiedWorldNewsItem[];
   deepDive?: VerifiedDeepDive;
+  studyModule?: DailyStudyModule;
   dailyTakeaway: string;
   sourceList?: string[];
   generatedAt: string;
