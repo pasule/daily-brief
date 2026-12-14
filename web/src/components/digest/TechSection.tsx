@@ -17,7 +17,9 @@ export function TechSection({ items }: TechSectionProps) {
   const [selectedSub, setSelectedSub] = useState("全部");
 
   const subCategories = useMemo(() => {
-    const subs = [...new Set(items.map((i) => i.subCategory).filter(Boolean))] as string[];
+    const subs = [
+      ...new Set(items.map((i) => i.subCategory).filter(Boolean)),
+    ] as string[];
     return subs.length > 1 ? ["全部", ...subs] : [];
   }, [items]);
 
@@ -33,15 +35,17 @@ export function TechSection({ items }: TechSectionProps) {
 
   return (
     <section id="sec-tech" className="scroll-mt-28 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex items-center gap-3">
-          <Wrench className="h-5 w-5 text-sky-400" />
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-2.5">
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#246685] dark:text-[#5AA5C7]">
+            04 / ENGINEERING
+          </span>
+          <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
             技术资讯与工程生态
           </h2>
         </div>
-        <span className="font-mono text-xs uppercase tracking-[0.14em] text-sky-400">
-          04 / ENGINEERING · {items.length} ITEMS
+        <span className="font-mono text-xs text-muted-foreground">
+          {items.length} ITEMS
         </span>
       </div>
 
@@ -66,7 +70,7 @@ export function TechSection({ items }: TechSectionProps) {
       <div className="grid gap-5 md:grid-cols-2">
         {displayed.map((item, idx) => (
           <AnimatedContent key={item.itemId} delay={Math.min(idx * 0.05, 0.2)}>
-            <SpotlightCard className="h-full hover:border-sky-400/50">
+            <SpotlightCard className="h-full hover:border-foreground/25">
               <div className="flex h-full flex-col justify-between space-y-4 p-6">
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -77,7 +81,7 @@ export function TechSection({ items }: TechSectionProps) {
                     <span className="font-mono">{item.source}</span>
                   </div>
 
-                  <h3 className="font-display text-lg font-bold leading-snug text-foreground sm:text-xl">
+                  <h3 className="font-editorial text-lg font-bold leading-snug text-foreground sm:text-xl">
                     <a
                       href={item.url}
                       target="_blank"
@@ -85,7 +89,7 @@ export function TechSection({ items }: TechSectionProps) {
                       className="inline-flex items-start gap-1.5 transition-colors hover:text-primary"
                     >
                       <span>{item.title}</span>
-                      <ExternalLink className="mt-1 h-4 w-4 shrink-0 opacity-55" />
+                      <ExternalLink className="mt-1 h-4 w-4 shrink-0 opacity-50" />
                     </a>
                   </h3>
 
@@ -93,15 +97,17 @@ export function TechSection({ items }: TechSectionProps) {
                     {item.summary}
                   </p>
 
-                  <div className="space-y-2 rounded-xl border-l-3 border-sky-400 bg-sky-500/10 p-3.5 text-sm leading-[1.78] text-foreground/95">
+                  <div className="space-y-2 rounded-lg border-l-3 border-[#246685] bg-[#246685]/6 p-3.5 text-sm leading-[1.8] text-foreground/95 dark:border-[#5AA5C7] dark:bg-[#5AA5C7]/10">
                     <div>
-                      <span className="font-bold text-sky-400">工程价值：</span>
+                      <span className="font-bold text-[#1D526B] dark:text-[#96CBE3]">
+                        工程价值：
+                      </span>
                       {item.impact}
                     </div>
                     {item.devFocus && (
-                      <div className="border-t border-sky-400/20 pt-2">
+                      <div className="border-t border-[#246685]/15 pt-2 dark:border-[#5AA5C7]/20">
                         <span className="inline-flex items-center gap-1.5 font-bold text-foreground">
-                          <Terminal className="h-3.5 w-3.5 text-sky-400" />
+                          <Terminal className="h-3.5 w-3.5 text-[#246685] dark:text-[#5AA5C7]" />
                           实践建议：
                         </span>
                         {item.devFocus}
@@ -122,7 +128,7 @@ export function TechSection({ items }: TechSectionProps) {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-semibold text-sky-400 hover:underline"
+                    className="text-sm font-semibold text-[#1D526B] hover:underline dark:text-[#96CBE3]"
                   >
                     查看原文 →
                   </a>

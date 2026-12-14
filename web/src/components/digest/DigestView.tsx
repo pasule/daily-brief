@@ -43,16 +43,18 @@ export function DigestView({
   return (
     <div className="space-y-9">
       {isDemo && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#A6622B]/35 bg-[#A6622B]/10 px-4 py-3 text-sm text-foreground">
           <div>
-            <strong className="text-amber-400">示例预览模式：</strong>
-            当前数据库暂无真实归档，您正在预览基于 `@ui-sdk/react` 构建的科技情报看板效果。
+            <strong className="text-[#8A4F20] dark:text-[#ECC091]">
+              示例预览模式：
+            </strong>
+            当前数据库暂无真实归档，您正在预览期刊版式与数据看板效果。
           </div>
           {onExitDemo && (
             <button
               type="button"
               onClick={onExitDemo}
-              className="rounded-lg border border-border bg-card px-3 py-1 font-semibold text-foreground hover:bg-secondary cursor-pointer"
+              className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground hover:bg-secondary cursor-pointer"
             >
               退出预览
             </button>
@@ -68,16 +70,24 @@ export function DigestView({
           <TabsList ariaLabel="专栏视图切换">
             <TabsTrigger value="all">全部通览</TabsTrigger>
             {content.github.length > 0 && (
-              <TabsTrigger value="github">GitHub ({content.github.length})</TabsTrigger>
+              <TabsTrigger value="github">
+                GitHub ({content.github.length})
+              </TabsTrigger>
             )}
             {content.ai.length > 0 && (
-              <TabsTrigger value="ai">AI 前沿 ({content.ai.length})</TabsTrigger>
+              <TabsTrigger value="ai">
+                AI 前沿 ({content.ai.length})
+              </TabsTrigger>
             )}
             {techItems.length > 0 && (
-              <TabsTrigger value="tech">技术资讯 ({techItems.length})</TabsTrigger>
+              <TabsTrigger value="tech">
+                技术资讯 ({techItems.length})
+              </TabsTrigger>
             )}
             {content.news.length > 0 && (
-              <TabsTrigger value="news">全球时事 ({content.news.length})</TabsTrigger>
+              <TabsTrigger value="news">
+                全球时事 ({content.news.length})
+              </TabsTrigger>
             )}
             {content.deepDive && (
               <TabsTrigger value="deep-dive">深度解读</TabsTrigger>
@@ -85,13 +95,13 @@ export function DigestView({
           </TabsList>
 
           <span className="hidden font-mono text-xs text-muted-foreground xl:inline">
-            支持 ← → 方向键切换专栏视图 · ⌘K 全局检索
+            支持 ← → 方向键切换专栏 · Ctrl/⌘K 全局指令
           </span>
         </div>
 
         {/* All Tracks Continuous View */}
         <TabsContent value="all" className="mt-7">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_284px]">
             <div className="min-w-0 space-y-12">
               <TopHighlights
                 editorLead={content.editorLead}
@@ -112,17 +122,19 @@ export function DigestView({
 
               <WorldNewsSection items={content.news} />
 
-              {content.deepDive && <DeepDiveSection deepDive={content.deepDive} />}
+              {content.deepDive && (
+                <DeepDiveSection deepDive={content.deepDive} />
+              )}
 
-              {/* 07. Closing Note & @ui-sdk/react/collapsible Source Telemetry */}
+              {/* 07. Closing Editorial Note & @ui-sdk/react/collapsible Sources */}
               <AnimatedContent>
                 <section id="sec-takeaway" className="scroll-mt-28 space-y-5">
-                  <SpotlightCard className="border-primary/40 bg-gradient-to-br from-primary/12 via-card to-indigo-500/10 p-7 sm:p-8">
+                  <SpotlightCard className="border-primary/25 bg-card p-6 sm:p-8">
                     <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.16em] text-primary">
                       <Sparkles className="h-4 w-4" />
                       07 / 主编闭卷观察 · DAILY TAKEAWAY
                     </div>
-                    <p className="mt-3 text-base font-medium leading-[1.9] text-foreground sm:text-lg">
+                    <p className="font-editorial mt-3 text-base font-medium leading-[1.9] text-foreground sm:text-lg">
                       {content.dailyTakeaway}
                     </p>
                   </SpotlightCard>
@@ -130,10 +142,10 @@ export function DigestView({
                   {content.sourceList && content.sourceList.length > 0 && (
                     <Collapsible
                       defaultOpen
-                      className="rounded-2xl border border-border bg-card/95 px-5 py-1"
+                      className="rounded-xl border border-border bg-card px-5 py-1"
                     >
                       <CollapsibleTrigger className="flex w-full items-center justify-between py-4 text-left text-sm font-bold text-foreground transition-colors hover:text-primary cursor-pointer">
-                        <span className="inline-flex items-center gap-2 font-mono uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
                           <Database className="h-4 w-4 text-primary" />
                           本期信息来源核验清单（{content.sourceList.length} 个核验渠道）
                         </span>
@@ -149,8 +161,9 @@ export function DigestView({
                             ))}
                           </div>
                           <div className="font-mono text-xs text-muted-foreground">
-                            刊发时间：{content.generatedAt.replace("T", " ").slice(0, 19)} UTC · 引擎：
-                            {digest.llmProvider} ({digest.llmModel})
+                            刊发时间：
+                            {content.generatedAt.replace("T", " ").slice(0, 19)}{" "}
+                            UTC · 引擎：{digest.llmProvider} ({digest.llmModel})
                           </div>
                         </div>
                       </CollapsiblePanel>
@@ -171,32 +184,32 @@ export function DigestView({
 
         {/* Focused Single-Track Views */}
         <TabsContent value="github" className="mt-7">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-4xl">
             <GithubSection items={content.github} />
           </div>
         </TabsContent>
 
         <TabsContent value="ai" className="mt-7">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-4xl">
             <AiSection items={content.ai} />
           </div>
         </TabsContent>
 
         <TabsContent value="tech" className="mt-7">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-4xl">
             <TechSection items={techItems} />
           </div>
         </TabsContent>
 
         <TabsContent value="news" className="mt-7">
-          <div className="mx-auto max-w-5xl">
+          <div className="mx-auto max-w-4xl">
             <WorldNewsSection items={content.news} />
           </div>
         </TabsContent>
 
         {content.deepDive && (
           <TabsContent value="deep-dive" className="mt-7">
-            <div className="mx-auto max-w-5xl">
+            <div className="mx-auto max-w-4xl">
               <DeepDiveSection deepDive={content.deepDive} />
             </div>
           </TabsContent>

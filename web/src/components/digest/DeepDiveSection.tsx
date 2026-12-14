@@ -20,20 +20,22 @@ export function DeepDiveSection({ deepDive }: DeepDiveSectionProps) {
   return (
     <AnimatedContent>
       <section id="sec-deep-dive" className="scroll-mt-28 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-          <div className="flex items-center gap-3">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-border pb-2.5">
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+              06 / DEEP DIVE
+            </span>
+            <h2 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
               今日深度解读
             </h2>
           </div>
           <Badge variant="crimson">{deepDive.category}</Badge>
         </div>
 
-        <SpotlightCard className="border-primary/30 bg-card/95">
+        <SpotlightCard className="border-primary/25 bg-card">
           <div className="space-y-7 p-6 sm:p-8">
             <div className="border-b border-border pb-5">
-              <h3 className="font-display text-2xl font-bold leading-snug text-foreground sm:text-[26px]">
+              <h3 className="font-editorial text-2xl font-bold leading-snug text-foreground sm:text-[26px]">
                 {deepDive.title}
               </h3>
               <p className="mt-3 text-base leading-[1.88] text-foreground/88 sm:text-[17px]">
@@ -61,7 +63,7 @@ export function DeepDiveSection({ deepDive }: DeepDiveSectionProps) {
                       className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-x-4 pb-5 last:pb-0"
                     >
                       <div className="relative flex flex-col items-center">
-                        <TimelineMarker className="mt-1.5 h-3.5 w-3.5 rounded-full border-2 border-primary bg-background shadow-[0_0_12px_rgba(56,189,248,0.65)]" />
+                        <TimelineMarker className="mt-1.5 h-3.5 w-3.5 rounded-full border-2 border-primary bg-background shadow-[0_0_0_4px_var(--accent)]" />
                         {idx < deepDive.timeline.length - 1 && (
                           <TimelineConnector className="mt-1 w-0.5 flex-1 bg-border" />
                         )}
@@ -73,7 +75,7 @@ export function DeepDiveSection({ deepDive }: DeepDiveSectionProps) {
                         <TimelineTitle className="sr-only">
                           {step.date}
                         </TimelineTitle>
-                        <TimelineDescription className="text-base leading-[1.8] text-foreground/90">
+                        <TimelineDescription className="text-base leading-[1.82] text-foreground/90">
                           {step.event}
                         </TimelineDescription>
                       </div>
@@ -94,12 +96,12 @@ export function DeepDiveSection({ deepDive }: DeepDiveSectionProps) {
                   {deepDive.keyAngles.map((item, idx) => (
                     <div
                       key={`${item.angle}-${idx}`}
-                      className="rounded-xl border border-border bg-secondary/45 p-5"
+                      className="rounded-lg border border-border bg-secondary/40 p-5"
                     >
-                      <div className="font-display text-base font-bold text-primary">
+                      <div className="font-editorial text-base font-bold text-primary">
                         {item.angle}
                       </div>
-                      <p className="mt-2 text-sm leading-[1.78] text-foreground/88">
+                      <p className="mt-2 text-sm leading-[1.8] text-foreground/88">
                         {item.detail}
                       </p>
                     </div>
@@ -109,7 +111,7 @@ export function DeepDiveSection({ deepDive }: DeepDiveSectionProps) {
             )}
 
             {/* Feature Conclusion */}
-            <div className="rounded-xl border-l-3 border-primary bg-primary/10 p-5">
+            <div className="rounded-lg border-l-3 border-primary bg-accent/65 p-5">
               <div className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 <Sparkles className="h-4 w-4" />
                 深度结论 · TAKEAWAY

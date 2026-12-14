@@ -88,13 +88,13 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <div className="editorial-double-rule flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5 pt-5">
         <div>
           <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-primary">
             ARCHIVE &amp; FULL-TEXT SEARCH
           </div>
-          <h1 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            <BlurText text={query ? `检索「${query}」` : "历史简报归档库"} delay={35} />
+          <h1 className="font-editorial mt-1.5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <BlurText text={query ? `检索「${query}」` : "往期简报归档库"} delay={35} />
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             共检索到{" "}
@@ -111,10 +111,10 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
               value={searchInput}
               onValueChange={(val) => setSearchInput(val)}
               placeholder="按标题、日期、关键词搜索…"
-              className="h-10 w-full rounded-xl border border-border bg-card pl-10 pr-3 text-sm text-foreground outline-none focus:border-primary"
+              className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-4 text-sm text-foreground outline-none focus:border-primary"
             />
           </div>
-          <Button type="submit" className="h-10 rounded-xl px-5 text-sm">
+          <Button type="submit" className="h-10 rounded-full px-5 text-sm">
             检索
           </Button>
           {query && (
@@ -122,7 +122,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
               type="button"
               variant="outline"
               size="icon"
-              className="h-10 w-10 rounded-xl"
+              className="h-10 w-10 rounded-full"
               onClick={() => onNavigate("/archive")}
               aria-label="清空检索"
             >
@@ -147,7 +147,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
       ) : items.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="space-y-4 p-10 text-center">
-            <h2 className="font-display text-2xl font-bold text-foreground">
+            <h2 className="font-editorial text-2xl font-bold text-foreground">
               暂无匹配的简报记录
             </h2>
             <p className="text-base text-muted-foreground">
@@ -157,12 +157,12 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
             </p>
             <div className="flex justify-center gap-2 pt-1">
               {query ? (
-                <Button type="button" onClick={() => onNavigate("/archive")}>
+                <Button type="button" className="rounded-full" onClick={() => onNavigate("/archive")}>
                   查看全部归档
                 </Button>
               ) : (
-                <Button type="button" onClick={() => onNavigate("/")}>
-                  返回情报头版
+                <Button type="button" className="rounded-full" onClick={() => onNavigate("/")}>
+                  返回今日头版
                 </Button>
               )}
             </div>
@@ -188,7 +188,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
 
             return (
               <AnimatedContent key={item.id} delay={Math.min(idx * 0.04, 0.2)}>
-                <SpotlightCard className="group hover:border-primary/50">
+                <SpotlightCard className="group hover:border-foreground/25">
                   <div className="p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                       <div className="flex flex-wrap items-center gap-2.5">
@@ -202,7 +202,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                         <Badge variant={statusVariant}>{statusLabel}</Badge>
                       </div>
                       <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-                        <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                        <Sparkles className="h-3.5 w-3.5 text-primary" />
                         {item.llm_model}
                       </span>
                     </div>
@@ -213,7 +213,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                         e.preventDefault();
                         onNavigate(`/digest/${item.digest_date}`);
                       }}
-                      className="font-display mt-3 block text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-2xl"
+                      className="font-editorial mt-3 block text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-2xl"
                     >
                       {item.headline}
                     </a>
@@ -264,7 +264,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
               {({ items: pageItems }) => (
                 <>
                   <PaginationItem>
-                    <PaginationPrevious className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground hover:border-primary/50 disabled:opacity-40 cursor-pointer">
+                    <PaginationPrevious className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3.5 text-sm font-semibold text-foreground hover:border-foreground/30 disabled:opacity-40 cursor-pointer">
                       <ChevronLeft className="h-4 w-4" />
                       <span>上一页</span>
                     </PaginationPrevious>
@@ -275,7 +275,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                       {typeof entry === "number" ? (
                         <PaginationLink
                           page={entry}
-                          className="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-card px-3 font-mono text-sm font-semibold text-foreground transition-colors hover:border-primary/50 data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground cursor-pointer"
+                          className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-border bg-card px-3 font-mono text-sm font-semibold text-foreground transition-colors hover:border-foreground/30 data-[current]:border-primary data-[current]:bg-primary data-[current]:text-primary-foreground cursor-pointer"
                         />
                       ) : (
                         <PaginationEllipsis className="inline-flex h-9 w-9 items-center justify-center text-muted-foreground">
@@ -286,7 +286,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                   ))}
 
                   <PaginationItem>
-                    <PaginationNext className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground hover:border-primary/50 disabled:opacity-40 cursor-pointer">
+                    <PaginationNext className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3.5 text-sm font-semibold text-foreground hover:border-foreground/30 disabled:opacity-40 cursor-pointer">
                       <span>下一页</span>
                       <ChevronRight className="h-4 w-4" />
                     </PaginationNext>

@@ -66,7 +66,7 @@ export function HomePage({ onNavigate, onSiteMetaLoaded }: HomePageProps) {
     return (
       <Card className="mx-auto max-w-xl">
         <CardContent className="space-y-4 p-8 text-center">
-          <h2 className="font-display text-xl font-bold text-foreground">加载最新简报失败</h2>
+          <h2 className="font-editorial text-xl font-bold text-foreground">加载最新简报失败</h2>
           <p className="text-base text-muted-foreground">{error}</p>
           <Button type="button" onClick={() => window.location.reload()}>
             重试加载
@@ -97,11 +97,11 @@ export function HomePage({ onNavigate, onSiteMetaLoaded }: HomePageProps) {
             <Sparkles className="h-6 w-6" />
           </div>
           <div className="space-y-2.5">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="font-editorial text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               还没有生成第一期简报
             </h1>
             <p className="mx-auto max-w-lg text-base leading-relaxed text-muted-foreground">
-              Cloudflare Cron 定时任务将在每天北京时间 08:00 自动采集 GitHub、AI、技术资讯与全球时事，生成 React Email 推送到你的邮箱并沉淀到此情报站。
+              Cloudflare Cron 定时任务将在每天北京时间 08:00 自动采集 GitHub、AI、技术资讯与全球时事，生成 React Email 推送到你的邮箱并沉淀到此期刊站。
             </p>
           </div>
 

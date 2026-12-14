@@ -53,10 +53,10 @@ export interface InsightsPageProps {
 }
 
 const COLORS = {
-  github: "#818CF8",
-  ai: "#34D399",
-  tech: "#38BDF8",
-  news: "#FBBF24",
+  github: "#2B4C7E",
+  ai: "#1F6F54",
+  tech: "#246685",
+  news: "#A6622B",
 };
 
 export function InsightsPage({ onNavigate, onSiteMetaLoaded }: InsightsPageProps) {
@@ -122,18 +122,18 @@ export function InsightsPage({ onNavigate, onSiteMetaLoaded }: InsightsPageProps
       <Card className="mx-auto max-w-2xl border-dashed">
         <CardContent className="space-y-4 p-10 text-center">
           <BarChart3 className="mx-auto h-10 w-10 text-primary" />
-          <h1 className="font-display text-2xl font-bold text-foreground">
+          <h1 className="font-editorial text-2xl font-bold text-foreground">
             暂无跨期数据趋势
           </h1>
           <p className="text-base text-muted-foreground">
             随着每日简报自动运行，D1 将持续沉淀期次资讯统计与 GitHub 仓库 Star 快照，自动绘制长期趋势图。
           </p>
           <div className="flex justify-center gap-3 pt-1">
-            <Button type="button" onClick={() => setDemoMode(true)}>
+            <Button type="button" className="rounded-full" onClick={() => setDemoMode(true)}>
               查看示例数据看板
             </Button>
-            <Button type="button" variant="outline" onClick={() => onNavigate("/")}>
-              返回情报头版
+            <Button type="button" variant="outline" className="rounded-full" onClick={() => onNavigate("/")}>
+              返回今日头版
             </Button>
           </div>
         </CardContent>
@@ -166,12 +166,12 @@ export function InsightsPage({ onNavigate, onSiteMetaLoaded }: InsightsPageProps
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
+      <div className="editorial-double-rule flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5 pt-5">
         <div>
           <div className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-primary">
-            LONGITUDINAL TELEMETRY &amp; INSIGHTS
+            DATA DESK · LONGITUDINAL INSIGHTS
           </div>
-          <h1 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-editorial mt-1.5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             <BlurText text="跨期数据趋势洞察" delay={35} />
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -179,54 +179,54 @@ export function InsightsPage({ onNavigate, onSiteMetaLoaded }: InsightsPageProps
           </p>
         </div>
         {demoMode && (
-          <Button type="button" variant="outline" size="sm" onClick={() => setDemoMode(false)}>
+          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setDemoMode(false)}>
             退出示例模式
           </Button>
         )}
       </div>
 
-      {/* KPI Bento Cards */}
+      {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
             <span>已归档期数</span>
-            <Layers className="h-5 w-5 text-indigo-400" />
+            <Layers className="h-4.5 w-4.5 text-[#2B4C7E] dark:text-[#6F94CC]" />
           </div>
           <div className="mt-3">
-            <CountUp to={totalIssues} className="font-mono text-3xl font-bold text-foreground sm:text-4xl" />
+            <CountUp to={totalIssues} className="font-editorial text-3xl font-bold text-foreground sm:text-4xl" />
           </div>
         </SpotlightCard>
 
         <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
             <span>累计精选资讯</span>
-            <Activity className="h-5 w-5 text-emerald-400" />
+            <Activity className="h-4.5 w-4.5 text-[#1F6F54] dark:text-[#4CB38D]" />
           </div>
           <div className="mt-3">
-            <CountUp to={totalArticles} className="font-mono text-3xl font-bold text-foreground sm:text-4xl" />
+            <CountUp to={totalArticles} className="font-editorial text-3xl font-bold text-foreground sm:text-4xl" />
           </div>
         </SpotlightCard>
 
         <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
             <span>追踪开源项目</span>
-            <GitBranch className="h-5 w-5 text-sky-400" />
+            <GitBranch className="h-4.5 w-4.5 text-[#246685] dark:text-[#5AA5C7]" />
           </div>
           <div className="mt-3">
-            <CountUp to={effectiveRepos.length} className="font-mono text-3xl font-bold text-foreground sm:text-4xl" />
+            <CountUp to={effectiveRepos.length} className="font-editorial text-3xl font-bold text-foreground sm:text-4xl" />
           </div>
         </SpotlightCard>
 
         <SpotlightCard className="p-5">
-          <div className="flex items-center justify-between text-sm font-semibold text-muted-foreground">
+          <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
             <span>单日峰值 Star 增量</span>
-            <TrendingUp className="h-5 w-5 text-amber-400" />
+            <TrendingUp className="h-4.5 w-4.5 text-[#A6622B] dark:text-[#D99757]" />
           </div>
           <div className="mt-3">
             <CountUp
               to={peakStars}
               prefix="+"
-              className="font-mono text-3xl font-bold text-emerald-400 sm:text-4xl"
+              className="font-editorial text-3xl font-bold text-[#1F6F54] dark:text-[#4CB38D] sm:text-4xl"
             />
           </div>
         </SpotlightCard>
@@ -294,7 +294,7 @@ export function InsightsPage({ onNavigate, onSiteMetaLoaded }: InsightsPageProps
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Star className="h-5 w-5 text-amber-400" />
+                <Star className="h-4.5 w-4.5 text-[#A6622B] dark:text-[#D99757]" />
                 高频与高增长开源项目榜
               </CardTitle>
               <CardDescription>来自 Cloudflare D1 `repo_snapshots` 持久化快照</CardDescription>
@@ -334,7 +334,7 @@ export function InsightsPage({ onNavigate, onSiteMetaLoaded }: InsightsPageProps
                       <TableCell className="text-right font-mono text-sm font-bold">
                         {formatCompactNumber(repo.stars)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-sm font-bold text-emerald-400">
+                      <TableCell className="text-right font-mono text-sm font-bold text-[#1F6F54] dark:text-[#4CB38D]">
                         {repo.todayStars > 0
                           ? `+${repo.todayStars.toLocaleString("en-US")}`
                           : "—"}

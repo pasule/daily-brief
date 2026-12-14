@@ -37,9 +37,9 @@ export function TableOfContents({
     () =>
       [
         content.topHighlights && content.topHighlights.length > 0
-          ? { id: "sec-overview", num: "01", label: "今日三大信号", count: null }
+          ? { id: "sec-overview", num: "01", label: "今日三大看点", count: null }
           : null,
-        { id: "sec-dashboard", num: "··", label: "数据遥测看板", count: null },
+        { id: "sec-dashboard", num: "··", label: "今日数据看板", count: null },
         content.github.length > 0
           ? { id: "sec-github", num: "02", label: "GitHub 热门项目", count: content.github.length }
           : null,
@@ -94,7 +94,7 @@ export function TableOfContents({
   return (
     <aside className="space-y-5 lg:sticky lg:top-28">
       {/* Live Scrollspy TOC */}
-      <div className="rounded-2xl border border-border bg-card/95 p-5">
+      <div className="rounded-xl border border-border bg-card p-5">
         <div className="mb-3 flex items-center gap-2 border-b border-border pb-3">
           <ListTree className="h-4 w-4 text-primary" />
           <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-foreground">
@@ -134,7 +134,7 @@ export function TableOfContents({
 
       {/* Recent Editions with @ui-sdk/react/scroll-area + HoverCard Previews */}
       {recent && recent.length > 0 && (
-        <div className="rounded-2xl border border-border bg-card/95 p-5">
+        <div className="rounded-xl border border-border bg-card p-5">
           <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
             <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-foreground">
               <BookMarked className="h-4 w-4 text-primary" />
@@ -178,7 +178,7 @@ export function TableOfContents({
                             {item.item_count} 条精选
                           </Badge>
                         </div>
-                        <div className="font-display text-base font-bold leading-snug text-foreground">
+                        <div className="font-editorial text-base font-bold leading-snug text-foreground">
                           {item.headline}
                         </div>
                         <p className="text-xs leading-relaxed text-muted-foreground">
@@ -200,7 +200,7 @@ export function TableOfContents({
             type="button"
             variant="outline"
             size="sm"
-            className="mt-4 w-full rounded-lg text-sm"
+            className="mt-4 w-full rounded-full text-sm"
             onClick={() => onNavigate("/archive")}
           >
             浏览全部历史归档 →
