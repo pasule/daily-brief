@@ -404,6 +404,30 @@ html[data-font-family="system"] {
     transform: rotate(180deg);
   }
 
+  /* Transparent wrapper reset for TooltipTrigger & icon close buttons
+     (overrides @ui-sdk/core/web.css default bordered button box so wrapped pills never double-border) */
+  [data-slot="tooltip-trigger"] {
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+    cursor: inherit;
+  }
+
+  [data-slot="tooltip-trigger"]:hover:not([data-disabled]) {
+    background: transparent;
+  }
+
+  :is([data-slot="popover-close"], [data-slot="drawer-close"], [data-slot="toast-close"]) {
+    height: auto;
+    padding: 0.35rem;
+    border: 0;
+    background: transparent;
+  }
+
   /* Dialog, Popover, HoverCard, Tooltip & Toast Warm Paper Elevation */
   [data-slot="dialog-backdrop"],
   [data-slot="drawer-backdrop"] {

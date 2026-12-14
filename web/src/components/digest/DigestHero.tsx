@@ -13,7 +13,6 @@ import {
 import { useState } from "react";
 import { BlurText, CountUp, ShinyText } from "@/components/reactbits";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { toast } from "@/components/uisdk/TechToaster";
 import { TechTooltip } from "@/components/uisdk/TechTooltip";
 import type { DigestDetailResponse } from "@/types/digest";
@@ -124,8 +123,8 @@ export function DigestHero({ digest, isDemo = false }: DigestHeroProps) {
               {emailBadgeText}
             </Badge>
             <TechTooltip label="本期撰稿使用的 Cloudflare Workers AI 模型">
-              <span className="hidden items-center gap-1 font-mono text-xs text-muted-foreground sm:inline-flex">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
+              <span className="hidden items-center gap-1.5 rounded-full border border-border/80 bg-secondary/60 px-2.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline-flex">
+                <Sparkles className="h-3 w-3 text-primary" />
                 {digest.llmModel}
               </span>
             </TechTooltip>
@@ -170,46 +169,38 @@ export function DigestHero({ digest, isDemo = false }: DigestHeroProps) {
               </Badge>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {!isDemo && (
                 <TechTooltip label="在新窗口打开本期 React Email 邮件原稿">
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="h-8.5 rounded-full border-border bg-card px-3.5 text-xs hover:bg-secondary sm:text-sm"
+                  <a
+                    href={`/digest/${content.digestDate}/email`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-[0_1px_2px_rgba(23,22,20,0.04)] transition-colors hover:border-foreground/30 hover:bg-secondary/75 sm:text-sm"
                   >
-                    <a
-                      href={`/digest/${content.digestDate}/email`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Mail className="h-3.5 w-3.5" />
-                      查看邮件原稿
-                    </a>
-                  </Button>
+                    <Mail className="h-3.5 w-3.5 text-primary" />
+                    <span>查看邮件原稿</span>
+                  </a>
                 </TechTooltip>
               )}
               <TechTooltip label="复制本期固定链接并弹出通知">
-                <Button
+                <button
                   type="button"
-                  variant="outline"
-                  size="sm"
                   onClick={handleCopyLink}
-                  className="h-8.5 rounded-full border-border bg-card px-3.5 text-xs hover:bg-secondary sm:text-sm"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-[0_1px_2px_rgba(23,22,20,0.04)] transition-colors hover:border-foreground/30 hover:bg-secondary/75 cursor-pointer sm:text-sm"
                 >
                   {copied ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-[#1F6F54] dark:text-[#4CB38D]" />
-                      已复制链接
+                      <span>已复制链接</span>
                     </>
                   ) : (
                     <>
-                      <Share2 className="h-3.5 w-3.5" />
-                      分享本期
+                      <Share2 className="h-3.5 w-3.5 text-primary" />
+                      <span>分享本期</span>
                     </>
                   )}
-                </Button>
+                </button>
               </TechTooltip>
             </div>
           </div>
