@@ -1,3 +1,8 @@
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
 import { Activity, BarChart3, PieChart as PieChartIcon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -43,20 +48,18 @@ export interface DigestChartsProps {
   historyStats: DigestHistoryStat[];
 }
 
-// Restrained Financial Times / Stripe Press editorial ink palette
-const EDITORIAL_COLORS = {
-  github: "#2B4C7E",
-  ai: "#1F6F54",
-  tech: "#246685",
-  news: "#A6622B",
-  crimson: "#A63D2F",
+const TECH_COLORS = {
+  github: "#818CF8",
+  ai: "#34D399",
+  tech: "#38BDF8",
+  news: "#FBBF24",
 };
 
 const LINE_COLORS = [
-  EDITORIAL_COLORS.github,
-  EDITORIAL_COLORS.ai,
-  EDITORIAL_COLORS.crimson,
-  EDITORIAL_COLORS.news,
+  TECH_COLORS.tech,
+  TECH_COLORS.ai,
+  TECH_COLORS.github,
+  TECH_COLORS.news,
 ];
 
 export function DigestCharts({
@@ -66,7 +69,7 @@ export function DigestCharts({
 }: DigestChartsProps) {
   const techCount = content.tech?.length ?? 0;
 
-  // Separate growing repos (>0 todayStars) from total-stars ranking so we never plot ugly "+0" stub bars
+  // Exclude +0 stub entries from "todayStars" ranking
   const growingGithubRepos = [...content.github]
     .filter((g) => (g.todayStars ?? 0) > 0)
     .sort((a, b) => (b.todayStars ?? 0) - (a.todayStars ?? 0))
@@ -105,28 +108,26 @@ export function DigestCharts({
   const barConfig: ChartConfig = {
     metric: {
       label: isShowingToday ? "今日新增 Stars" : "累计 Stars",
-      color: isShowingToday ? EDITORIAL_COLORS.ai : EDITORIAL_COLORS.github,
+      color: isShowingToday ? TECH_COLORS.ai : TECH_COLORS.github,
     },
   };
 
-  // Category Distribution Donut
   const pieData = [
-    { name: "GitHub 开源", key: "github", value: content.github.length, fill: EDITORIAL_COLORS.github },
-    { name: "AI 前沿", key: "ai", value: content.ai.length, fill: EDITORIAL_COLORS.ai },
-    { name: "技术资讯", key: "tech", value: techCount, fill: EDITORIAL_COLORS.tech },
-    { name: "全球时事", key: "news", value: content.news.length, fill: EDITORIAL_COLORS.news },
+    { name: "GitHub 开源", key: "github", value: content.github.length, fill: TECH_COLORS.github },
+    { name: "AI 前沿", key: "ai", value: content.ai.length, fill: TECH_COLORS.ai },
+    { name: "技术资讯", key: "tech", value: techCount, fill: TECH_COLORS.tech },
+    { name: "全球时事", key: "news", value: content.news.length, fill: TECH_COLORS.news },
   ].filter((d) => d.value > 0);
 
   const totalItems = pieData.reduce((acc, d) => acc + d.value, 0);
 
   const pieConfig: ChartConfig = {
-    github: { label: "GitHub 开源", color: EDITORIAL_COLORS.github },
-    ai: { label: "AI 前沿", color: EDITORIAL_COLORS.ai },
-    tech: { label: "技术资讯", color: EDITORIAL_COLORS.tech },
-    news: { label: "全球时事", color: EDITORIAL_COLORS.news },
+    github: { label: "GitHub 开源", color: TECH_COLORS.github },
+    ai: { label: "AI 前沿", color: TECH_COLORS.ai },
+    tech: { label: "技术资讯", color: TECH_COLORS.tech },
+    news: { label: "全球时事", color: TECH_COLORS.news },
   };
 
-  // Multi-day Repo 7-Day Trend Series
   const multiDaySeries = repoTrends.filter((s) => s.points.length >= 2).slice(0, 3);
   const allDates = [
     ...new Set(multiDaySeries.flatMap((s) => s.points.map((p) => p.date))),
@@ -154,7 +155,6 @@ export function DigestCharts({
     };
   });
 
-  // Recent Digests Volume Trend
   const volumeRows = historyStats.map((item) => ({
     date: item.digestDate.slice(5),
     github: item.githubCount,
@@ -165,85 +165,70 @@ export function DigestCharts({
   }));
 
   const volumeConfig: ChartConfig = {
-    github: { label: "GitHub", color: EDITORIAL_COLORS.github },
-    ai: { label: "AI 前沿", color: EDITORIAL_COLORS.ai },
-    tech: { label: "技术资讯", color: EDITORIAL_COLORS.tech },
-    news: { label: "全球时事", color: EDITORIAL_COLORS.news },
+    github: { label: "GitHub", color: TECH_COLORS.github },
+    ai: { label: "AI 前沿", color: TECH_COLORS.ai },
+    tech: { label: "技术资讯", color: TECH_COLORS.tech },
+    news: { label: "全球时事", color: TECH_COLORS.news },
   };
 
   const defaultTrendTab = multiDaySeries.length > 0 ? "repo-trend" : "issue-volume";
 
   return (
     <AnimatedContent>
-      <section id="sec-dashboard" className="scroll-mt-28 space-y-4">
-        <div className="flex items-baseline justify-between border-b border-border pb-2.5">
-          <div className="flex items-baseline gap-3">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-              DATA DESK
-            </span>
-            <h2 className="font-editorial text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              本期数据图解与趋势
+      <section id="sec-dashboard" className="scroll-mt-28 space-y-5">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-3">
+            <Activity className="h-5 w-5 text-primary" />
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+              实时数据遥测与趋势看板
             </h2>
           </div>
-          <Badge variant="outline" className="hidden font-mono text-[10px] sm:inline-flex">
-            FIGURES &amp; TELEMETRY
+          <Badge variant="outline" className="hidden font-mono text-xs sm:inline-flex">
+            TELEMETRY · RECHARTS
           </Badge>
         </div>
 
         {/* Top Row: Horizontal Bar + Donut Distribution */}
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid gap-5 lg:grid-cols-12">
           <Card className="lg:col-span-7">
-            <CardHeader className="pb-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <BarChart3 className="h-4 w-4 text-[#1F6F54] dark:text-[#4CB38D]" />
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="h-5 w-5 text-emerald-400" />
                   {isShowingToday
                     ? "GitHub 上榜仓库今日增星排行"
                     : "GitHub 上榜仓库累计星标体量"}
                 </CardTitle>
 
                 {growingGithubRepos.length > 0 && totalStarsRepos.length > 0 && (
-                  <div className="inline-flex rounded-md border border-border bg-secondary/60 p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setBarMetric("today")}
-                      className={`rounded-sm px-2.5 py-0.5 font-medium transition-colors cursor-pointer ${
-                        isShowingToday
-                          ? "bg-card text-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      今日新增
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBarMetric("total")}
-                      className={`rounded-sm px-2.5 py-0.5 font-medium transition-colors cursor-pointer ${
-                        !isShowingToday
-                          ? "bg-card text-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      累计 Stars
-                    </button>
-                  </div>
+                  <SegmentedControl
+                    aria-label="排行指标切换"
+                    value={barMetric}
+                    onValueChange={(v) => {
+                      if (v === "today" || v === "total") setBarMetric(v);
+                    }}
+                  >
+                    <SegmentedControlIndicator followHover />
+                    <SegmentedControlItem value="today">今日新增</SegmentedControlItem>
+                    <SegmentedControlItem value="total">累计 Stars</SegmentedControlItem>
+                  </SegmentedControl>
                 )}
               </div>
               <CardDescription>
                 {isShowingToday
-                  ? "仅展示当日有真实增量（>0）的仓库，排除零增量噪音"
-                  : "按累计总 Stars 对比本期精选开源项目影响力"}
+                  ? "仅呈现当日存在真实增量的活跃仓库（自动过滤零增量项）"
+                  : "按累计总 Stars 对比本期精选项目体量"}
               </CardDescription>
             </CardHeader>
             <CardContent>
               {githubBarData.length > 0 ? (
-                <ChartContainer config={barConfig} className="h-[220px] w-full">
+                <ChartContainer config={barConfig} className="h-[240px] w-full">
                   <BarChart
                     data={githubBarData}
                     layout="vertical"
-                    margin={{ top: 6, right: 24, left: 4, bottom: 4 }}
+                    margin={{ top: 6, right: 24, left: 6, bottom: 4 }}
                   >
-                    <CartesianGrid horizontal={false} strokeDasharray="2 4" />
+                    <CartesianGrid horizontal={false} strokeDasharray="3 4" />
                     <XAxis
                       type="number"
                       tickLine={false}
@@ -253,12 +238,12 @@ export function DigestCharts({
                     <YAxis
                       type="category"
                       dataKey="name"
-                      width={118}
+                      width={126}
                       tickLine={false}
                       axisLine={false}
                     />
                     <ChartTooltip
-                      cursor={{ fill: "rgba(166, 61, 47, 0.06)" }}
+                      cursor={{ fill: "rgba(56, 189, 248, 0.08)" }}
                       content={
                         <ChartTooltipContent
                           valueFormatter={(val) =>
@@ -271,14 +256,14 @@ export function DigestCharts({
                     />
                     <Bar
                       dataKey="metric"
-                      fill={isShowingToday ? EDITORIAL_COLORS.ai : EDITORIAL_COLORS.github}
-                      radius={[0, 4, 4, 0]}
-                      barSize={18}
+                      fill={isShowingToday ? TECH_COLORS.ai : TECH_COLORS.github}
+                      radius={[0, 6, 6, 0]}
+                      barSize={20}
                     />
                   </BarChart>
                 </ChartContainer>
               ) : (
-                <div className="flex h-[200px] items-center justify-center text-xs text-muted-foreground">
+                <div className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">
                   本期暂无 GitHub 排行数据
                 </div>
               )}
@@ -287,15 +272,15 @@ export function DigestCharts({
 
           <Card className="lg:col-span-5">
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <PieChartIcon className="h-4 w-4 text-[#2B4C7E] dark:text-[#6F94CC]" />
-                版面内容构成
+              <CardTitle className="flex items-center gap-2">
+                <PieChartIcon className="h-5 w-5 text-sky-400" />
+                版面板块配比
               </CardTitle>
-              <CardDescription>四大专栏入选条目数量与配比</CardDescription>
+              <CardDescription>四大核心通道入选条数分布</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="relative flex flex-col items-center">
-                <ChartContainer config={pieConfig} className="h-[175px] w-full">
+                <ChartContainer config={pieConfig} className="h-[185px] w-full">
                   <PieChart>
                     <ChartTooltip
                       content={
@@ -311,9 +296,9 @@ export function DigestCharts({
                       nameKey="name"
                       cx="50%"
                       cy="50%"
-                      innerRadius={50}
-                      outerRadius={74}
-                      paddingAngle={2.5}
+                      innerRadius={52}
+                      outerRadius={78}
+                      paddingAngle={3}
                       strokeWidth={0}
                     >
                       {pieData.map((entry) => (
@@ -322,31 +307,29 @@ export function DigestCharts({
                     </Pie>
                   </PieChart>
                 </ChartContainer>
-                <div className="pointer-events-none absolute top-[69px] flex flex-col items-center">
+                <div className="pointer-events-none absolute top-[72px] flex flex-col items-center">
                   <CountUp
                     to={totalItems}
-                    className="font-editorial text-2xl font-bold text-foreground"
+                    className="font-mono text-2xl font-bold text-foreground"
                   />
-                  <span className="text-[10px] font-medium tracking-wider text-muted-foreground">
-                    条精选
-                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">条精选</span>
                 </div>
               </div>
 
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2.5">
                 {pieData.map((item) => (
                   <div
                     key={item.key}
-                    className="flex items-center justify-between rounded-md border border-border/70 bg-secondary/40 px-2.5 py-1.5 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-border/80 bg-secondary/45 px-3 py-2 text-xs"
                   >
-                    <span className="flex items-center gap-1.5 font-medium text-foreground">
+                    <span className="flex items-center gap-1.5 font-semibold text-foreground">
                       <span
-                        className="h-2 w-2 rounded-full"
+                        className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: item.fill }}
                       />
                       {item.name}
                     </span>
-                    <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                    <span className="font-mono font-bold text-muted-foreground">
                       {item.value} ({Math.round((item.value / Math.max(1, totalItems)) * 100)}%)
                     </span>
                   </div>
@@ -356,21 +339,21 @@ export function DigestCharts({
           </Card>
         </div>
 
-        {/* Bottom Row: Multi-Day Trends */}
+        {/* Bottom Row: Multi-Day Trends via @ui-sdk/react/tabs */}
         {(multiDaySeries.length > 0 || volumeRows.length >= 2) && (
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Activity className="h-4 w-4 text-primary" />
-                跨日热度追踪
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-primary" />
+                跨日热度走势追踪
               </CardTitle>
               <CardDescription>
-                基于 Cloudflare D1 每日快照与历史期次自动汇总
+                使用 `@ui-sdk/react/tabs` 滑动切换 D1 多日仓库快照与期次配比
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Tabs defaultValue={defaultTrendTab}>
-                <TabsList>
+                <TabsList ariaLabel="多日趋势视图">
                   <TabsTrigger value="repo-trend">热门项目 7 日 Star 走势</TabsTrigger>
                   <TabsTrigger value="issue-volume">近期各期资讯量配比</TabsTrigger>
                 </TabsList>
@@ -382,10 +365,10 @@ export function DigestCharts({
                         {multiDaySeries.map((series, idx) => (
                           <div
                             key={series.repoName}
-                            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-foreground"
+                            className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-foreground"
                           >
                             <span
-                              className="h-2 w-2 rounded-full"
+                              className="h-2.5 w-2.5 rounded-full"
                               style={{
                                 backgroundColor: LINE_COLORS[idx % LINE_COLORS.length],
                               }}
@@ -394,12 +377,12 @@ export function DigestCharts({
                           </div>
                         ))}
                       </div>
-                      <ChartContainer config={repoLineConfig} className="h-[220px] w-full">
+                      <ChartContainer config={repoLineConfig} className="h-[240px] w-full">
                         <LineChart
                           data={repoTrendRows}
                           margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
                         >
-                          <CartesianGrid vertical={false} strokeDasharray="2 4" />
+                          <CartesianGrid vertical={false} strokeDasharray="3 4" />
                           <XAxis dataKey="date" tickLine={false} axisLine={false} />
                           <YAxis
                             tickLine={false}
@@ -421,9 +404,9 @@ export function DigestCharts({
                               type="monotone"
                               dataKey={`repo_${idx}`}
                               stroke={LINE_COLORS[idx % LINE_COLORS.length]}
-                              strokeWidth={2.2}
-                              dot={{ r: 3 }}
-                              activeDot={{ r: 5 }}
+                              strokeWidth={2.5}
+                              dot={{ r: 3.5 }}
+                              activeDot={{ r: 5.5 }}
                               connectNulls
                             />
                           ))}
@@ -431,7 +414,7 @@ export function DigestCharts({
                       </ChartContainer>
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-6 text-center text-xs text-muted-foreground">
+                    <div className="rounded-xl border border-dashed border-border bg-secondary/35 p-7 text-center text-sm text-muted-foreground">
                       连续刊发 2 天以上后，D1 快照表（`repo_snapshots`）将自动绘制上榜仓库的 7 日 Star 增长曲线。
                     </div>
                   )}
@@ -439,12 +422,12 @@ export function DigestCharts({
 
                 <TabsContent value="issue-volume">
                   {volumeRows.length >= 2 ? (
-                    <ChartContainer config={volumeConfig} className="h-[220px] w-full">
+                    <ChartContainer config={volumeConfig} className="h-[240px] w-full">
                       <AreaChart
                         data={volumeRows}
                         margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
                       >
-                        <CartesianGrid vertical={false} strokeDasharray="2 4" />
+                        <CartesianGrid vertical={false} strokeDasharray="3 4" />
                         <XAxis dataKey="date" tickLine={false} axisLine={false} />
                         <YAxis tickLine={false} axisLine={false} />
                         <ChartTooltip
@@ -452,42 +435,14 @@ export function DigestCharts({
                             <ChartTooltipContent valueFormatter={(v) => `${v} 条`} />
                           }
                         />
-                        <Area
-                          type="monotone"
-                          dataKey="github"
-                          stackId="1"
-                          stroke={EDITORIAL_COLORS.github}
-                          fill={EDITORIAL_COLORS.github}
-                          fillOpacity={0.22}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="ai"
-                          stackId="1"
-                          stroke={EDITORIAL_COLORS.ai}
-                          fill={EDITORIAL_COLORS.ai}
-                          fillOpacity={0.22}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="tech"
-                          stackId="1"
-                          stroke={EDITORIAL_COLORS.tech}
-                          fill={EDITORIAL_COLORS.tech}
-                          fillOpacity={0.22}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="news"
-                          stackId="1"
-                          stroke={EDITORIAL_COLORS.news}
-                          fill={EDITORIAL_COLORS.news}
-                          fillOpacity={0.22}
-                        />
+                        <Area type="monotone" dataKey="github" stackId="1" stroke={TECH_COLORS.github} fill={TECH_COLORS.github} fillOpacity={0.28} />
+                        <Area type="monotone" dataKey="ai" stackId="1" stroke={TECH_COLORS.ai} fill={TECH_COLORS.ai} fillOpacity={0.28} />
+                        <Area type="monotone" dataKey="tech" stackId="1" stroke={TECH_COLORS.tech} fill={TECH_COLORS.tech} fillOpacity={0.28} />
+                        <Area type="monotone" dataKey="news" stackId="1" stroke={TECH_COLORS.news} fill={TECH_COLORS.news} fillOpacity={0.28} />
                       </AreaChart>
                     </ChartContainer>
                   ) : (
-                    <div className="rounded-lg border border-dashed border-border bg-secondary/30 p-6 text-center text-xs text-muted-foreground">
+                    <div className="rounded-xl border border-dashed border-border bg-secondary/35 p-7 text-center text-sm text-muted-foreground">
                       归档满 2 期简报后，将自动展示各专栏每日精选配比走势。
                     </div>
                   )}

@@ -63,21 +63,21 @@ export function DigestDetailPage({
   if (notFound || !digest) {
     return (
       <Card className="mx-auto max-w-xl border-dashed">
-        <CardContent className="space-y-4 p-10 text-center">
-          <h1 className="font-editorial text-2xl font-bold text-foreground">
+        <CardContent className="space-y-5 p-10 text-center">
+          <h1 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             404 · 未找到 {date} 的简报
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base leading-relaxed text-muted-foreground">
             {error || `尚未找到日期为 ${date} 的简报归档，请检查日期格式（YYYY-MM-DD）或浏览往期目录。`}
           </p>
-          <div className="flex justify-center gap-3">
-            <Button type="button" className="rounded-full" onClick={() => onNavigate("/")}>
-              返回今日头版
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button type="button" className="rounded-xl" onClick={() => onNavigate("/")}>
+              返回今日终端
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="rounded-full"
+              className="rounded-xl"
               onClick={() => onNavigate("/archive")}
             >
               浏览全部归档
@@ -93,12 +93,14 @@ export function DigestDetailPage({
       <DigestView digest={digest} onNavigate={onNavigate} />
 
       {/* Prev / Next Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 pt-7">
         <div>
           {digest.prevDate && (
             <Button
               type="button"
               variant="outline"
+              size="lg"
+              className="rounded-xl text-sm font-medium"
               onClick={() => onNavigate(`/digest/${digest.prevDate}`)}
             >
               <ArrowLeft className="h-4 w-4" />
@@ -110,6 +112,8 @@ export function DigestDetailPage({
         <Button
           type="button"
           variant="secondary"
+          size="lg"
+          className="rounded-xl text-sm font-medium"
           onClick={() => onNavigate("/archive")}
         >
           <BookOpen className="h-4 w-4" />
@@ -121,6 +125,8 @@ export function DigestDetailPage({
             <Button
               type="button"
               variant="outline"
+              size="lg"
+              className="rounded-xl text-sm font-medium"
               onClick={() => onNavigate(`/digest/${digest.nextDate}`)}
             >
               下一期 ({digest.nextDate})

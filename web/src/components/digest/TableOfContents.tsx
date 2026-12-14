@@ -1,5 +1,18 @@
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@ui-sdk/react/hover-card";
+import {
+  ScrollArea,
+  ScrollAreaContent,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@ui-sdk/react/scroll-area";
 import { BookMarked, ListTree } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
@@ -24,9 +37,9 @@ export function TableOfContents({
     () =>
       [
         content.topHighlights && content.topHighlights.length > 0
-          ? { id: "sec-overview", num: "01", label: "今日三大看点", count: null }
+          ? { id: "sec-overview", num: "01", label: "今日三大信号", count: null }
           : null,
-        { id: "sec-dashboard", num: "··", label: "数据图解与趋势", count: null },
+        { id: "sec-dashboard", num: "··", label: "数据遥测看板", count: null },
         content.github.length > 0
           ? { id: "sec-github", num: "02", label: "GitHub 热门项目", count: content.github.length }
           : null,
@@ -71,7 +84,7 @@ export function TableOfContents({
           setActiveId(visible[0].target.id);
         }
       },
-      { rootMargin: "-96px 0px -65% 0px", threshold: 0.01 }
+      { rootMargin: "-100px 0px -60% 0px", threshold: 0.01 }
     );
 
     for (const el of elements) observer.observe(el);
@@ -79,17 +92,17 @@ export function TableOfContents({
   }, [sections]);
 
   return (
-    <aside className="space-y-6 lg:sticky lg:top-28">
-      {/* Editorial Contents Index */}
-      <div className="rounded-xl border border-border bg-card p-5">
-        <div className="mb-3 flex items-center gap-2 border-b border-border pb-2.5">
-          <ListTree className="h-3.5 w-3.5 text-primary" />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
+    <aside className="space-y-5 lg:sticky lg:top-28">
+      {/* Live Scrollspy TOC */}
+      <div className="rounded-2xl border border-border bg-card/95 p-5">
+        <div className="mb-3 flex items-center gap-2 border-b border-border pb-3">
+          <ListTree className="h-4 w-4 text-primary" />
+          <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-foreground">
             本期导览 · INDEX
           </span>
         </div>
 
-        <nav className="space-y-0.5">
+        <nav className="space-y-1">
           {sections.map((sec) => {
             const isActive = activeId === sec.id;
             return (
@@ -98,18 +111,20 @@ export function TableOfContents({
                 href={`#${sec.id}`}
                 onClick={() => setActiveId(sec.id)}
                 className={cn(
-                  "flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs transition-colors",
+                  "flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors",
                   isActive
-                    ? "bg-accent font-semibold text-accent-foreground"
-                    : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+                    ? "bg-accent font-bold text-primary"
+                    : "font-medium text-muted-foreground hover:bg-secondary/75 hover:text-foreground"
                 )}
               >
                 <span className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] opacity-65">{sec.num}</span>
+                  <span className="font-mono text-xs opacity-65">{sec.num}</span>
                   <span>{sec.label}</span>
                 </span>
                 {sec.count !== null && (
-                  <span className="font-mono text-[10px] opacity-75">{sec.count}</span>
+                  <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs font-semibold">
+                    {sec.count}
+                  </span>
                 )}
               </a>
             );
@@ -117,53 +132,78 @@ export function TableOfContents({
         </nav>
       </div>
 
-      {/* Recent Editions Rail */}
+      {/* Recent Editions with @ui-sdk/react/scroll-area + HoverCard Previews */}
       {recent && recent.length > 0 && (
-        <div className="rounded-xl border border-border bg-card p-5">
-          <div className="mb-3 flex items-center justify-between border-b border-border pb-2.5">
-            <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
-              <BookMarked className="h-3.5 w-3.5 text-primary" />
+        <div className="rounded-2xl border border-border bg-card/95 p-5">
+          <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
+            <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-foreground">
+              <BookMarked className="h-4 w-4 text-primary" />
               近期刊次
             </span>
             {totalIssues !== undefined && (
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 共 {totalIssues} 期
               </span>
             )}
           </div>
 
-          <div className="space-y-1">
-            {recent.slice(0, 7).map((item, idx) => (
-              <div key={item.digest_date}>
-                <a
-                  href={`/digest/${item.digest_date}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/digest/${item.digest_date}`);
-                  }}
-                  className="group block rounded-md px-2 py-2 transition-colors hover:bg-secondary/60"
-                >
-                  <div className="flex items-center justify-between font-mono text-[10.5px] text-muted-foreground">
-                    <span>{item.digest_date}</span>
-                    <span>{item.item_count} 条</span>
+          <ScrollArea className="max-h-[340px]">
+            <ScrollAreaViewport role="region" aria-label="近期刊次列表" className="max-h-[340px]">
+              <ScrollAreaContent className="space-y-1 pr-2">
+                {recent.slice(0, 8).map((item, idx) => (
+                  <div key={item.digest_date}>
+                    <HoverCard>
+                      <HoverCardTrigger
+                        href={`/digest/${item.digest_date}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/digest/${item.digest_date}`);
+                        }}
+                        className="group block rounded-lg px-2.5 py-2.5 transition-colors hover:bg-secondary/70"
+                      >
+                        <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
+                          <span className="text-primary">{item.digest_date}</span>
+                          <span>{item.item_count} 条</span>
+                        </div>
+                        <div className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
+                          {item.headline}
+                        </div>
+                      </HoverCardTrigger>
+                      <HoverCardContent side="left" align="start" className="w-80 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-xs font-bold text-primary">
+                            {item.digest_date}
+                          </span>
+                          <Badge variant="indigo" className="font-mono">
+                            {item.item_count} 条精选
+                          </Badge>
+                        </div>
+                        <div className="font-display text-base font-bold leading-snug text-foreground">
+                          {item.headline}
+                        </div>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {item.editor_lead}
+                        </p>
+                      </HoverCardContent>
+                    </HoverCard>
+                    {idx < Math.min(recent.length, 8) - 1 && <Separator className="my-0.5" />}
                   </div>
-                  <div className="font-editorial mt-1 line-clamp-2 text-[13px] font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">
-                    {item.headline}
-                  </div>
-                </a>
-                {idx < Math.min(recent.length, 7) - 1 && <Separator className="my-0.5" />}
-              </div>
-            ))}
-          </div>
+                ))}
+              </ScrollAreaContent>
+            </ScrollAreaViewport>
+            <ScrollAreaScrollbar orientation="vertical">
+              <ScrollAreaThumb />
+            </ScrollAreaScrollbar>
+          </ScrollArea>
 
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="mt-3 w-full rounded-full text-xs"
+            className="mt-4 w-full rounded-lg text-sm"
             onClick={() => onNavigate("/archive")}
           >
-            浏览全部往期归档 →
+            浏览全部历史归档 →
           </Button>
         </div>
       )}

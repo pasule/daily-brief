@@ -65,9 +65,9 @@ export function HomePage({ onNavigate, onSiteMetaLoaded }: HomePageProps) {
   if (error) {
     return (
       <Card className="mx-auto max-w-xl">
-        <CardContent className="space-y-3 p-8 text-center">
-          <h2 className="text-lg font-extrabold text-foreground">加载最新简报失败</h2>
-          <p className="text-sm text-muted-foreground">{error}</p>
+        <CardContent className="space-y-4 p-8 text-center">
+          <h2 className="font-display text-xl font-bold text-foreground">加载最新简报失败</h2>
+          <p className="text-base text-muted-foreground">{error}</p>
           <Button type="button" onClick={() => window.location.reload()}>
             重试加载
           </Button>
@@ -92,22 +92,22 @@ export function HomePage({ onNavigate, onSiteMetaLoaded }: HomePageProps) {
   if (!data?.latest) {
     return (
       <Card className="mx-auto max-w-2xl border-dashed">
-        <CardContent className="space-y-5 p-8 text-center sm:p-12">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+        <CardContent className="space-y-6 p-8 text-center sm:p-12">
+          <div className="mx-auto flex h-13 w-13 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
             <Sparkles className="h-6 w-6" />
           </div>
-          <div className="space-y-2">
-            <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+          <div className="space-y-2.5">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               还没有生成第一期简报
             </h1>
-            <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-              Cloudflare Cron 定时任务将在每天北京时间 08:00 自动采集 GitHub、AI、技术资讯与全球时事，生成 React Email 推送到你的邮箱并沉淀到此归档站。
+            <p className="mx-auto max-w-lg text-base leading-relaxed text-muted-foreground">
+              Cloudflare Cron 定时任务将在每天北京时间 08:00 自动采集 GitHub、AI、技术资讯与全球时事，生成 React Email 推送到你的邮箱并沉淀到此情报站。
             </p>
           </div>
 
-          <div className="mx-auto max-w-lg rounded-xl border border-border bg-muted/50 p-3 text-left font-mono text-xs text-foreground">
-            <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-              <Terminal className="h-3.5 w-3.5" />
+          <div className="mx-auto max-w-lg rounded-xl border border-border/80 bg-muted/45 p-4 text-left font-mono text-sm text-foreground">
+            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <Terminal className="h-3.5 w-3.5 text-primary" />
               立即手动触发一次试跑（dryRun）
             </div>
             <code className="break-all">

@@ -1,3 +1,8 @@
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
 import { ExternalLink, Terminal, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import { AnimatedContent, SpotlightCard } from "@/components/reactbits";
@@ -28,54 +33,51 @@ export function TechSection({ items }: TechSectionProps) {
 
   return (
     <section id="sec-tech" className="scroll-mt-28 space-y-5">
-      <div className="editorial-double-rule flex flex-wrap items-end justify-between gap-2 pt-3.5 pb-1">
-        <div>
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#246685] dark:text-[#5AA5C7]">
-            SECTION 04 · TECH &amp; ENGINEERING
-          </div>
-          <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <div className="flex items-center gap-3">
+          <Wrench className="h-5 w-5 text-sky-400" />
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
             技术资讯与工程生态
           </h2>
         </div>
-        <span className="font-mono text-xs text-muted-foreground">
-          BACKEND · WEB · CLOUD · {items.length} ITEMS
+        <span className="font-mono text-xs uppercase tracking-[0.14em] text-sky-400">
+          04 / ENGINEERING · {items.length} ITEMS
         </span>
       </div>
 
       {subCategories.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <SegmentedControl
+          aria-label="技术领域筛选"
+          value={selectedSub}
+          onValueChange={(val) => {
+            if (val) setSelectedSub(val);
+          }}
+          className="flex-wrap"
+        >
+          <SegmentedControlIndicator followHover />
           {subCategories.map((sub) => (
-            <button
-              key={sub}
-              type="button"
-              onClick={() => setSelectedSub(sub)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                selectedSub === sub
-                  ? "bg-foreground text-background"
-                  : "border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
+            <SegmentedControlItem key={sub} value={sub}>
               {sub}
-            </button>
+            </SegmentedControlItem>
           ))}
-        </div>
+        </SegmentedControl>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2">
         {displayed.map((item, idx) => (
           <AnimatedContent key={item.itemId} delay={Math.min(idx * 0.05, 0.2)}>
-            <SpotlightCard className="h-full hover:border-[#246685]/40 dark:hover:border-[#5AA5C7]/40">
-              <div className="flex h-full flex-col justify-between space-y-4 p-5">
-                <div className="space-y-2.5">
+            <SpotlightCard className="h-full hover:border-sky-400/50">
+              <div className="flex h-full flex-col justify-between space-y-4 p-6">
+                <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                     <Badge variant="sky">
-                      <Wrench className="h-3 w-3" />
+                      <Wrench className="h-3.5 w-3.5" />
                       {item.subCategory || "工程动态"}
                     </Badge>
-                    <span className="font-mono text-[11px]">{item.source}</span>
+                    <span className="font-mono">{item.source}</span>
                   </div>
 
-                  <h3 className="font-editorial text-[17px] font-bold leading-snug text-foreground">
+                  <h3 className="font-display text-lg font-bold leading-snug text-foreground sm:text-xl">
                     <a
                       href={item.url}
                       target="_blank"
@@ -83,25 +85,23 @@ export function TechSection({ items }: TechSectionProps) {
                       className="inline-flex items-start gap-1.5 transition-colors hover:text-primary"
                     >
                       <span>{item.title}</span>
-                      <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 opacity-45" />
+                      <ExternalLink className="mt-1 h-4 w-4 shrink-0 opacity-55" />
                     </a>
                   </h3>
 
-                  <p className="text-sm leading-[1.78] text-foreground/85">
+                  <p className="text-[15px] leading-[1.82] text-foreground/88">
                     {item.summary}
                   </p>
 
-                  <div className="space-y-1.5 border-l-2 border-[#246685] bg-secondary/30 py-2.5 pr-3 pl-3.5 text-xs leading-relaxed text-foreground/90 dark:border-[#5AA5C7]">
+                  <div className="space-y-2 rounded-xl border-l-3 border-sky-400 bg-sky-500/10 p-3.5 text-sm leading-[1.78] text-foreground/95">
                     <div>
-                      <span className="font-semibold text-[#246685] dark:text-[#7EC1DE]">
-                        工程价值：
-                      </span>
+                      <span className="font-bold text-sky-400">工程价值：</span>
                       {item.impact}
                     </div>
                     {item.devFocus && (
-                      <div className="border-t border-border/70 pt-1.5">
-                        <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                          <Terminal className="h-3 w-3 text-[#246685] dark:text-[#5AA5C7]" />
+                      <div className="border-t border-sky-400/20 pt-2">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-foreground">
+                          <Terminal className="h-3.5 w-3.5 text-sky-400" />
                           实践建议：
                         </span>
                         {item.devFocus}
@@ -110,7 +110,7 @@ export function TechSection({ items }: TechSectionProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
                   <div className="flex flex-wrap gap-1.5">
                     {item.tags.map((tag) => (
                       <Badge key={tag} variant="sky">
@@ -122,7 +122,7 @@ export function TechSection({ items }: TechSectionProps) {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-semibold text-[#246685] hover:underline dark:text-[#7EC1DE]"
+                    className="text-sm font-semibold text-sky-400 hover:underline"
                   >
                     查看原文 →
                   </a>
