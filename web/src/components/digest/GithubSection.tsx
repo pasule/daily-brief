@@ -8,6 +8,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { AnimatedContent, SpotlightCard } from "@/components/reactbits";
 import {
   Accordion,
   AccordionContent,
@@ -16,7 +17,6 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { formatCompactNumber } from "@/lib/utils";
 import type { VerifiedGithubItem } from "@/types/digest";
@@ -62,32 +62,33 @@ export function GithubSection({ items }: GithubSectionProps) {
   if (items.length === 0) return null;
 
   return (
-    <section id="sec-github" className="scroll-mt-24 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-indigo-500 pb-2.5">
+    <section id="sec-github" className="scroll-mt-28 space-y-5">
+      {/* Double-rule editorial section masthead */}
+      <div className="editorial-double-rule flex flex-wrap items-end justify-between gap-2 pt-3.5 pb-1">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            02 / OPEN SOURCE
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2B4C7E] dark:text-[#6F94CC]">
+            SECTION 02 · OPEN SOURCE
           </div>
-          <h2 className="mt-0.5 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-            GitHub 热门项目
+          <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
+            GitHub 热门开源项目
           </h2>
         </div>
-        <span className="text-xs font-semibold text-muted-foreground">
-          {items.length} 个精选项目
+        <span className="font-mono text-xs text-muted-foreground">
+          {items.length} PROJECTS CURATED
         </span>
       </div>
 
-      {/* Filter & Sort Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Filter & Sort Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {languages.map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => setSelectedLang(lang)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                 selectedLang === lang
-                  ? "bg-indigo-600 text-white"
+                  ? "bg-foreground text-background"
                   : "border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
@@ -96,7 +97,7 @@ export function GithubSection({ items }: GithubSectionProps) {
           ))}
         </div>
 
-        <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-0.5 text-xs">
+        <div className="inline-flex items-center gap-0.5 rounded-md border border-border bg-secondary/55 p-0.5 text-xs">
           {(
             [
               { key: "default", label: "主编排序" },
@@ -109,9 +110,9 @@ export function GithubSection({ items }: GithubSectionProps) {
               key={opt.key}
               type="button"
               onClick={() => setSortBy(opt.key)}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+              className={`rounded-sm px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                 sortBy === opt.key
-                  ? "bg-accent text-accent-foreground"
+                  ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -121,202 +122,200 @@ export function GithubSection({ items }: GithubSectionProps) {
         </div>
       </div>
 
-      {/* Repo Cards */}
+      {/* Editorial Repo Cards */}
       <div className="space-y-4">
-        {displayed.map((item) => {
+        {displayed.map((item, index) => {
           const hasDeepAnalysis = Boolean(
             item.useCases || item.devPerspective || item.whyTrending
           );
           return (
-            <Card
-              key={item.itemId}
-              className="overflow-hidden transition-colors hover:border-indigo-300 dark:hover:border-indigo-500/50"
-            >
-              <CardContent className="space-y-4 p-5 sm:p-6">
-                {/* Header Row */}
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-lg font-extrabold tracking-tight text-foreground hover:text-indigo-600 dark:hover:text-indigo-400 break-all"
-                    >
-                      <span>{item.name}</span>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
-                    </a>
-                    <p className="mt-1 text-sm font-semibold text-foreground/85">
-                      {item.tagline}
-                    </p>
+            <AnimatedContent key={item.itemId} delay={Math.min(index * 0.05, 0.2)}>
+              <SpotlightCard className="hover:border-[#2B4C7E]/40 dark:hover:border-[#6F94CC]/40">
+                <div className="space-y-4 p-5 sm:p-6">
+                  {/* Title & Surge Badge */}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-semibold text-muted-foreground">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-editorial inline-flex items-center gap-1.5 text-lg font-bold tracking-tight text-foreground transition-colors hover:text-primary sm:text-xl break-all"
+                        >
+                          <span>{item.name}</span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-50" />
+                        </a>
+                      </div>
+                      <p className="mt-1.5 text-sm font-medium text-foreground/85">
+                        {item.tagline}
+                      </p>
+                    </div>
+
+                    {(item.todayStars ?? 0) > 0 && (
+                      <Badge variant="emerald" className="shrink-0 font-mono text-xs py-0.5 px-2.5">
+                        <TrendingUp className="h-3 w-3" />+{item.todayStars!.toLocaleString("en-US")}{" "}
+                        今日
+                      </Badge>
+                    )}
                   </div>
 
-                  {item.todayStars !== undefined && (
-                    <Badge variant="emerald" className="shrink-0 font-mono text-xs">
-                      <TrendingUp className="h-3 w-3" />+{item.todayStars.toLocaleString("en-US")}{" "}
-                      今日
-                    </Badge>
-                  )}
-                </div>
-
-                {/* Metric Grid */}
-                <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-4">
-                  <div>
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Star className="h-3 w-3 text-amber-500" />
-                      累计 Stars
+                  {/* Clean Editorial Telemetry Strip */}
+                  <div className="grid grid-cols-2 divide-x divide-border rounded-lg border border-border/80 bg-secondary/35 sm:grid-cols-4">
+                    <div className="px-3.5 py-2.5">
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Star className="h-3 w-3 text-[#A6622B] dark:text-[#D99757]" />
+                        累计 Stars
+                      </div>
+                      <div className="mt-0.5 font-mono text-base font-bold text-foreground">
+                        {item.stars !== undefined ? formatCompactNumber(item.stars) : "—"}
+                      </div>
                     </div>
-                    <div className="mt-0.5 font-mono text-lg font-extrabold text-foreground">
-                      {item.stars !== undefined ? formatCompactNumber(item.stars) : "—"}
-                    </div>
-                  </div>
 
-                  <div>
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      {item.growthRate !== undefined ? (
-                        <>
-                          <TrendingUp className="h-3 w-3 text-emerald-500" />
-                          今日增长率
-                        </>
-                      ) : (
-                        <>
-                          <GitFork className="h-3 w-3 text-indigo-500" />
-                          Forks
-                        </>
+                    <div className="px-3.5 py-2.5">
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        {item.growthRate !== undefined && item.growthRate > 0 ? (
+                          <>
+                            <TrendingUp className="h-3 w-3 text-[#1F6F54] dark:text-[#4CB38D]" />
+                            日增长率
+                          </>
+                        ) : (
+                          <>
+                            <GitFork className="h-3 w-3 text-[#2B4C7E] dark:text-[#6F94CC]" />
+                            Forks
+                          </>
+                        )}
+                      </div>
+                      <div className="mt-0.5 font-mono text-base font-bold text-[#1F6F54] dark:text-[#4CB38D]">
+                        {item.growthRate !== undefined && item.growthRate > 0
+                          ? `${item.growthRate}%`
+                          : item.forks !== undefined
+                            ? formatCompactNumber(item.forks)
+                            : "—"}
+                      </div>
+                      {item.growthRate !== undefined && item.growthRate > 0 && (
+                        <Progress
+                          value={(item.growthRate / maxGrowth) * 100}
+                          className="mt-1.5 h-1"
+                          indicatorClassName="bg-[#1F6F54] dark:bg-[#4CB38D]"
+                        />
                       )}
                     </div>
-                    <div className="mt-0.5 font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
-                      {item.growthRate !== undefined
-                        ? `${item.growthRate}%`
-                        : item.forks !== undefined
-                          ? formatCompactNumber(item.forks)
-                          : "—"}
-                    </div>
-                    {item.growthRate !== undefined && (
-                      <Progress
-                        value={(item.growthRate / maxGrowth) * 100}
-                        className="mt-1.5 h-1.5"
-                        indicatorClassName="bg-emerald-500"
-                      />
-                    )}
-                  </div>
 
-                  <div>
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Code2 className="h-3 w-3 text-indigo-500" />
-                      开发语言
-                    </div>
-                    <div className="mt-0.5 text-sm font-bold text-indigo-600 dark:text-indigo-400">
-                      {item.language || "多语言"}
-                    </div>
-                    {item.forks !== undefined && item.growthRate !== undefined && (
-                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        Forks {formatCompactNumber(item.forks)}
+                    <div className="border-t border-border px-3.5 py-2.5 sm:border-t-0">
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Code2 className="h-3 w-3 text-[#2B4C7E] dark:text-[#6F94CC]" />
+                        语言
                       </div>
-                    )}
+                      <div className="mt-0.5 text-sm font-semibold text-foreground">
+                        {item.language || "多语言"}
+                      </div>
+                    </div>
+
+                    <div className="border-t border-border px-3.5 py-2.5 sm:border-t-0">
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Scale className="h-3 w-3 text-muted-foreground" />
+                        协议 / 来源
+                      </div>
+                      <div className="mt-0.5 truncate text-sm font-semibold text-foreground/90">
+                        {item.license || item.source}
+                      </div>
+                    </div>
                   </div>
 
-                  <div>
-                    <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <Scale className="h-3 w-3 text-slate-500" />
-                      开源协议
-                    </div>
-                    <div className="mt-0.5 text-sm font-bold text-foreground/90">
-                      {item.license || "详见仓库"}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">
-                      {item.source}
-                    </div>
-                  </div>
-                </div>
+                  {/* Overview Prose */}
+                  <p className="text-sm leading-[1.8] text-foreground/85">
+                    {item.highlights}
+                  </p>
 
-                {/* Project Overview */}
-                <div className="text-sm leading-relaxed text-foreground/85">
-                  <span className="font-bold text-foreground">项目简介：</span>
-                  {item.highlights}
-                </div>
-
-                {/* Core Features */}
-                {item.coreFeatures && item.coreFeatures.length > 0 && (
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-bold text-foreground">核心功能</div>
-                    <div className="flex flex-wrap gap-1.5">
+                  {/* Core Features */}
+                  {item.coreFeatures && item.coreFeatures.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        核心特性
+                      </span>
                       {item.coreFeatures.map((feat) => (
                         <span
                           key={feat}
-                          className="rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-foreground/90"
+                          className="rounded-sm border border-border bg-secondary/50 px-2 py-0.5 text-xs text-foreground/85"
                         >
                           {feat}
                         </span>
                       ))}
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Collapsible Deep Analysis Accordion */}
-                {hasDeepAnalysis && (
-                  <Accordion
-                    type="single"
-                    collapsible
-                    defaultValue="deep-analysis"
-                    className="rounded-xl border border-border/80 bg-muted/30 px-3.5"
-                  >
-                    <AccordionItem value="deep-analysis">
-                      <AccordionTrigger>
-                        深度拆解：适用场景 · 开发者视角 · 热度观察
-                      </AccordionTrigger>
-                      <AccordionContent className="space-y-2.5 text-xs sm:text-sm">
-                        {item.useCases && (
-                          <div className="leading-relaxed text-foreground/85">
-                            <span className="font-bold text-foreground">适用场景：</span>
-                            {item.useCases}
-                          </div>
-                        )}
-                        {item.devPerspective && (
-                          <div className="rounded-lg border-l-[3px] border-indigo-500 bg-indigo-50/70 p-3 leading-relaxed text-foreground/90 dark:bg-indigo-500/10">
-                            <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                              开发者视角：
-                            </span>
-                            {item.devPerspective}
-                          </div>
-                        )}
-                        {item.whyTrending && (
-                          <div className="leading-relaxed text-muted-foreground">
-                            <span className="font-bold text-foreground/80">热度观察：</span>
-                            {item.whyTrending}
-                          </div>
-                        )}
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                )}
+                  {/* Collapsible Editorial Deep Breakdown (first project expanded by default for rhythm) */}
+                  {hasDeepAnalysis && (
+                    <Accordion
+                      type="single"
+                      collapsible
+                      defaultValue={index === 0 ? "deep-analysis" : undefined}
+                      className="rounded-lg border border-border/80 bg-secondary/25 px-3.5"
+                    >
+                      <AccordionItem value="deep-analysis">
+                        <AccordionTrigger className="py-2.5 text-xs font-semibold text-foreground/90">
+                          展开编辑部拆解：适用场景 · 开发者视角 · 热度成因
+                        </AccordionTrigger>
+                        <AccordionContent className="space-y-3 text-xs sm:text-[13.5px]">
+                          {item.useCases && (
+                            <div className="leading-relaxed text-foreground/85">
+                              <span className="font-semibold text-foreground">适用场景：</span>
+                              {item.useCases}
+                            </div>
+                          )}
+                          {item.devPerspective && (
+                            <div className="border-l-2 border-[#2B4C7E] bg-card/80 py-2.5 pr-3 pl-3.5 leading-relaxed text-foreground/90 dark:border-[#6F94CC]">
+                              <span className="font-semibold text-[#2B4C7E] dark:text-[#8FB0E0]">
+                                开发者视角：
+                              </span>
+                              {item.devPerspective}
+                            </div>
+                          )}
+                          {item.whyTrending && (
+                            <div className="leading-relaxed text-muted-foreground">
+                              <span className="font-semibold text-foreground/80">热度观察：</span>
+                              {item.whyTrending}
+                            </div>
+                          )}
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  )}
 
-                {/* Footer Tags & Action Links */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {item.tags.map((tag) => (
-                      <Badge key={tag} variant="indigo">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {item.releaseUrl && (
-                      <Button asChild variant="ghost" size="sm" className="h-7 px-2.5 text-xs">
-                        <a href={item.releaseUrl} target="_blank" rel="noopener noreferrer">
-                          <Tag className="h-3 w-3" />
-                          Releases
-                        </a>
-                      </Button>
-                    )}
-                    <Button asChild variant="outline" size="sm" className="h-7 px-3 text-xs">
-                      <a href={item.url} target="_blank" rel="noopener noreferrer">
-                        查看 GitHub 仓库 →
+                  {/* Footer */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {item.tags.map((tag) => (
+                        <Badge key={tag} variant="indigo">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {item.releaseUrl && (
+                        <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                          <a href={item.releaseUrl} target="_blank" rel="noopener noreferrer">
+                            <Tag className="h-3 w-3" />
+                            Releases
+                          </a>
+                        </Button>
+                      )}
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-[#2B4C7E] hover:underline dark:text-[#8FB0E0]"
+                      >
+                        查看仓库 →
                       </a>
-                    </Button>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </SpotlightCard>
+            </AnimatedContent>
           );
         })}
       </div>

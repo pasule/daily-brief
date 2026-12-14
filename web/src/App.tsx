@@ -75,12 +75,12 @@ export function App() {
     pageNode = (
       <Card className="mx-auto max-w-xl border-dashed">
         <CardContent className="space-y-4 p-10 text-center">
-          <h1 className="text-2xl font-extrabold text-foreground">404 · 页面不存在</h1>
+          <h1 className="font-editorial text-2xl font-bold text-foreground">404 · 页面不存在</h1>
           <p className="text-sm text-muted-foreground">
             未找到路径 <code className="font-mono">{route.pathname}</code>
           </p>
           <Button type="button" onClick={() => navigate("/")}>
-            返回最新一期
+            返回今日头版
           </Button>
         </CardContent>
       </Card>
@@ -96,7 +96,7 @@ export function App() {
         searchQuery={archiveQuery}
         onNavigate={navigate}
       />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {pageNode}
       </main>
       <Footer siteTitle={siteMeta.siteTitle} />

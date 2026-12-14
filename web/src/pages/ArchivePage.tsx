@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
+import { AnimatedContent, BlurText, CountUp, SpotlightCard } from "@/components/reactbits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,8 +47,8 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
         setItems(res.items);
         setTotal(res.total);
         document.title = query
-          ? `搜索「${query}」 · 历史归档 · 每日热点简报`
-          : "历史归档 · 每日热点简报";
+          ? `检索「${query}」 · 往期归档 · 每日热点简报`
+          : "往期归档 · 每日热点简报";
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
@@ -76,17 +77,22 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-4xl space-y-7">
+      <div className="editorial-double-rule flex flex-wrap items-end justify-between gap-4 pt-5 pb-4 border-b border-border">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-            ARCHIVE &amp; FULL-TEXT SEARCH
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+            ARCHIVE &amp; FULL-TEXT INDEX
           </div>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            {query ? `搜索「${query}」` : "历史简报归档"}
+          <h1 className="font-editorial mt-1.5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <BlurText text={query ? `检索「${query}」` : "往期简报总览"} delay={35} />
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            共检索到 <span className="font-mono font-bold text-foreground">{total}</span> 期简报
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            已收录{" "}
+            <CountUp
+              to={total}
+              className="font-mono font-bold text-foreground"
+            />{" "}
+            期完整数字简报与邮件存档
           </p>
         </div>
 
@@ -97,18 +103,21 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="按标题、日期、关键词搜索…"
-              className="pl-9"
+              placeholder="按标题、日期、关键词检索…"
+              className="rounded-full bg-card pl-9"
             />
           </div>
-          <Button type="submit">搜索</Button>
+          <Button type="submit" className="rounded-full px-5">
+            检索
+          </Button>
           {query && (
             <Button
               type="button"
               variant="outline"
               size="icon"
+              className="rounded-full"
               onClick={() => onNavigate("/archive")}
-              aria-label="清空搜索"
+              aria-label="清空检索"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -117,10 +126,10 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-32 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
+        <div className="space-y-3.5">
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
+          <Skeleton className="h-36 w-full rounded-xl" />
         </div>
       ) : error ? (
         <Card>
@@ -131,28 +140,30 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
       ) : items.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="space-y-3 p-10 text-center">
-            <h2 className="text-lg font-extrabold text-foreground">暂无匹配的简报记录</h2>
+            <h2 className="font-editorial text-xl font-bold text-foreground">
+              暂无匹配的简报记录
+            </h2>
             <p className="text-sm text-muted-foreground">
               {query
-                ? "请尝试更换关键词，或清除筛选查看全部历史简报。"
-                : "等待第一期自动化早报生成后，所有期次都会按日期归档于此。"}
+                ? "请尝试更换关键词，或清除筛选查看全部往期简报。"
+                : "等待第一期自动化早报刊发后，所有期次都会按日期沉淀于此。"}
             </p>
-            <div className="flex justify-center gap-2">
+            <div className="flex justify-center gap-2 pt-1">
               {query ? (
-                <Button type="button" onClick={() => onNavigate("/archive")}>
+                <Button type="button" className="rounded-full" onClick={() => onNavigate("/archive")}>
                   查看全部归档
                 </Button>
               ) : (
-                <Button type="button" onClick={() => onNavigate("/")}>
-                  返回首页
+                <Button type="button" className="rounded-full" onClick={() => onNavigate("/")}>
+                  返回今日头版
                 </Button>
               )}
             </div>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3.5">
-          {items.map((item) => {
+        <div className="space-y-4">
+          {items.map((item, idx) => {
             const statusVariant =
               item.email_status === "sent"
                 ? "emerald"
@@ -161,7 +172,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                   : "slate";
             const statusLabel =
               item.email_status === "sent"
-                ? "已投递"
+                ? "邮件已送达"
                 : item.email_status === "skipped"
                   ? "仅归档"
                   : item.email_status === "failed"
@@ -169,66 +180,65 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                     : "待投递";
 
             return (
-              <Card
-                key={item.id}
-                className="group transition-all hover:-translate-y-0.5 hover:border-indigo-300 dark:hover:border-indigo-500/60"
-              >
-                <CardContent className="p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-mono font-bold text-foreground">
-                        <Calendar className="h-3.5 w-3.5 text-indigo-500" />
-                        {item.digest_date}
+              <AnimatedContent key={item.id} delay={Math.min(idx * 0.04, 0.2)}>
+                <SpotlightCard className="group hover:border-foreground/25">
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-foreground">
+                          <Calendar className="h-3.5 w-3.5 text-primary" />
+                          {item.digest_date}
+                        </span>
+                        <Badge variant="indigo" className="font-mono">
+                          {item.item_count} 条精选
+                        </Badge>
+                        <Badge variant={statusVariant}>{statusLabel}</Badge>
+                      </div>
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px]">
+                        <Sparkles className="h-3 w-3 text-primary" />
+                        {item.llm_model}
                       </span>
-                      <Badge variant="indigo" className="font-mono">
-                        {item.item_count} 条精选
-                      </Badge>
-                      <Badge variant={statusVariant}>{statusLabel}</Badge>
                     </div>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px]">
-                      <Sparkles className="h-3 w-3 text-emerald-500" />
-                      {item.llm_model}
-                    </span>
-                  </div>
 
-                  <a
-                    href={`/digest/${item.digest_date}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate(`/digest/${item.digest_date}`);
-                    }}
-                    className="mt-2.5 block text-lg font-extrabold leading-snug text-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400"
-                  >
-                    {item.headline}
-                  </a>
-
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-                    {item.editor_lead}
-                  </p>
-
-                  <div className="mt-3.5 flex items-center justify-between gap-2 text-xs">
                     <a
                       href={`/digest/${item.digest_date}`}
                       onClick={(e) => {
                         e.preventDefault();
                         onNavigate(`/digest/${item.digest_date}`);
                       }}
-                      className="font-bold text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="font-editorial mt-3 block text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-primary"
                     >
-                      阅读完整看板 →
+                      {item.headline}
                     </a>
-                    <a
-                      href={`/digest/${item.digest_date}/email`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-muted-foreground hover:text-foreground"
-                    >
-                      <Mail className="h-3.5 w-3.5" />
-                      邮件版
-                    </a>
+
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                      {item.editor_lead}
+                    </p>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+                      <a
+                        href={`/digest/${item.digest_date}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(`/digest/${item.digest_date}`);
+                        }}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        阅读完整专刊 →
+                      </a>
+                      <a
+                        href={`/digest/${item.digest_date}/email`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        邮件原稿
+                      </a>
+                    </div>
                   </div>
-                </CardContent>
-              </Card>
+                </SpotlightCard>
+              </AnimatedContent>
             );
           })}
         </div>
@@ -242,6 +252,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="rounded-full"
                 onClick={() => onNavigate(buildArchiveUrl(page - 1, query))}
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -258,6 +269,7 @@ export function ArchivePage({ query, page, onNavigate }: ArchivePageProps) {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="rounded-full"
                 onClick={() => onNavigate(buildArchiveUrl(page + 1, query))}
               >
                 下一页

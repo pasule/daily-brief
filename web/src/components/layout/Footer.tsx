@@ -1,13 +1,20 @@
-export function Footer({ siteTitle }: { siteTitle: string }) {
+export interface FooterProps {
+  siteTitle: string;
+}
+
+export function Footer({ siteTitle }: FooterProps) {
   return (
-    <footer className="mt-16 border-t border-border bg-card/50">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-center text-xs text-muted-foreground sm:flex-row sm:px-6 sm:text-left">
-        <div>
-          <span className="font-semibold text-foreground">{siteTitle}</span> · 科技媒体
-          Newsletter + 数据看板
+    <footer className="mt-16 border-t border-border bg-secondary/35">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:px-6">
+        <div className="flex items-center gap-2.5">
+          <span className="font-editorial text-sm font-bold text-foreground">
+            {siteTitle}
+          </span>
+          <span className="text-border">·</span>
+          <span>每日 08:00 CST 自动采集、核验与刊发</span>
         </div>
-        <div>
-          Powered by Cloudflare Workers · Workflows · D1 · React Email · shadcn/ui · Recharts
+        <div className="font-mono text-[11px] tracking-wide">
+          Cloudflare Workers · Workflows · D1 · shadcn/ui · React Bits
         </div>
       </div>
     </footer>

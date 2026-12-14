@@ -1,4 +1,5 @@
 import { Database, Sparkles } from "lucide-react";
+import { AnimatedContent } from "@/components/reactbits";
 import { Badge } from "@/components/ui/badge";
 import type { DigestDetailResponse, DigestSummaryRow } from "@/types/digest";
 import { AiSection } from "./AiSection";
@@ -32,18 +33,18 @@ export function DigestView({
   const techItems = content.tech ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {isDemo && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/80 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#A6622B]/35 bg-[#A6622B]/8 px-4 py-3 text-xs text-foreground">
           <div>
-            <strong>示例预览模式：</strong>
-            当前数据库暂无真实归档，您正在查看静态示例简报（非实时新闻），用于预览新版 shadcn/ui 看板与可视化效果。
+            <strong className="text-[#8A4F20] dark:text-[#ECC091]">示例预览模式：</strong>
+            当前数据库暂无真实归档，您正在预览编辑部杂志风排版与交互数据看板效果。
           </div>
           {onExitDemo && (
             <button
               type="button"
               onClick={onExitDemo}
-              className="rounded-md border border-amber-400/70 bg-white/80 px-2.5 py-1 font-semibold text-amber-900 hover:bg-white cursor-pointer dark:bg-amber-950/60 dark:text-amber-100"
+              className="rounded-full border border-border bg-card px-3 py-1 font-medium text-foreground hover:bg-secondary cursor-pointer"
             >
               退出预览
             </button>
@@ -53,8 +54,8 @@ export function DigestView({
 
       <DigestHero digest={digest} isDemo={isDemo} />
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_270px]">
-        <div className="min-w-0 space-y-10">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_272px]">
+        <div className="min-w-0 space-y-12">
           <TopHighlights
             editorLead={content.editorLead}
             topHighlights={content.topHighlights}
@@ -76,38 +77,44 @@ export function DigestView({
 
           {content.deepDive && <DeepDiveSection deepDive={content.deepDive} />}
 
-          {/* 07. Daily Takeaway & Source Metadata */}
-          <section id="sec-takeaway" className="scroll-mt-24 space-y-4">
-            <div className="rounded-2xl border border-slate-800 bg-[#0F172A] p-6 text-slate-100">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-indigo-300">
-                <Sparkles className="h-4 w-4" />
-                07 / 主编洞察 · DAILY TAKEAWAY
+          {/* 07. Editor's Closing Note & Verified Sources */}
+          <AnimatedContent>
+            <section id="sec-takeaway" className="scroll-mt-28 space-y-5">
+              <div className="relative overflow-hidden rounded-xl border border-foreground/15 bg-[#171614] p-6 text-[#F2EFE9] sm:p-8 dark:border-border dark:bg-[#1E1C19]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-primary"
+                />
+                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E4A18F]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  07 / 主编闭卷观察 · EDITOR&apos;S CLOSING NOTE
+                </div>
+                <p className="font-editorial mt-3 text-base leading-[1.85] text-[#F2EFE9]/92 sm:text-[17.5px]">
+                  “{content.dailyTakeaway}”
+                </p>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-200 sm:text-[15px]">
-                {content.dailyTakeaway}
-              </p>
-            </div>
 
-            {content.sourceList && content.sourceList.length > 0 && (
-              <div className="rounded-xl border border-border bg-card p-4">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
-                  <Database className="h-3.5 w-3.5" />
-                  本期数据来源（{content.sourceList.length} 个核验渠道）
+              {content.sourceList && content.sourceList.length > 0 && (
+                <div className="rounded-xl border border-border bg-card p-5">
+                  <div className="mb-2.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Database className="h-3.5 w-3.5" />
+                    本期信息来源核验清单（{content.sourceList.length} 个渠道）
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {content.sourceList.map((src) => (
+                      <Badge key={src} variant="slate">
+                        {src}
+                      </Badge>
+                    ))}
+                  </div>
+                  <div className="mt-3 font-mono text-[11px] text-muted-foreground">
+                    刊发时间：{content.generatedAt.replace("T", " ").slice(0, 19)} UTC · 引擎：
+                    {digest.llmProvider} / {digest.llmModel}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {content.sourceList.map((src) => (
-                    <Badge key={src} variant="slate">
-                      {src}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="mt-2.5 font-mono text-[11px] text-muted-foreground">
-                  生成时间：{content.generatedAt.replace("T", " ").slice(0, 19)} UTC · Provider:{" "}
-                  {digest.llmProvider} ({digest.llmModel})
-                </div>
-              </div>
-            )}
-          </section>
+              )}
+            </section>
+          </AnimatedContent>
         </div>
 
         <TableOfContents

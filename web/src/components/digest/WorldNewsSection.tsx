@@ -7,6 +7,7 @@ import {
   Radar,
   Users,
 } from "lucide-react";
+import { AnimatedContent } from "@/components/reactbits";
 import {
   Accordion,
   AccordionContent,
@@ -14,7 +15,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import type { VerifiedWorldNewsItem } from "@/types/digest";
 
 export interface WorldNewsSectionProps {
@@ -25,60 +25,65 @@ export function WorldNewsSection({ items }: WorldNewsSectionProps) {
   if (items.length === 0) return null;
 
   return (
-    <section id="sec-news" className="scroll-mt-24 space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-amber-500 pb-2.5">
+    <section id="sec-news" className="scroll-mt-28 space-y-5">
+      <div className="editorial-double-rule flex flex-wrap items-end justify-between gap-2 pt-3.5 pb-1">
         <div>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-            05 / WORLD &amp; MACRO
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A6622B] dark:text-[#D99757]">
+            SECTION 05 · WORLD &amp; MACRO
           </div>
-          <h2 className="mt-0.5 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">
             全球时事与科技政策
           </h2>
         </div>
-        <span className="text-xs font-semibold text-muted-foreground">
-          已确认事实 · 各方立场 · AI 分析清晰分离
+        <span className="font-mono text-xs text-muted-foreground">
+          FACTS · PERSPECTIVES · ANALYSIS
         </span>
       </div>
 
-      <div className="space-y-4">
-        {items.map((item) => {
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {items.map((item, idx) => {
           const hasExtraDetails = Boolean(item.background || item.followUp);
           return (
-            <Card
-              key={item.itemId}
-              className="transition-colors hover:border-amber-300 dark:hover:border-amber-500/50"
-            >
-              <CardContent className="space-y-3.5 p-5 sm:p-6">
+            <AnimatedContent key={item.itemId} delay={Math.min(idx * 0.04, 0.16)}>
+              <article className="space-y-4 p-5 sm:p-7">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="font-mono font-semibold text-foreground/40">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
                   {item.subCategory && (
                     <Badge variant="amber">
                       <Globe className="h-3 w-3" />
                       {item.subCategory}
                     </Badge>
                   )}
-                  <span>来源：{item.source}</span>
+                  <span>{item.source}</span>
                   {item.locationTime && (
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-amber-500" />
-                      {item.locationTime}
-                    </span>
+                    <>
+                      <span className="text-border">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3 w-3 text-[#A6622B] dark:text-[#D99757]" />
+                        {item.locationTime}
+                      </span>
+                    </>
                   )}
                 </div>
 
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-start gap-1.5 text-base font-extrabold leading-snug text-foreground hover:text-amber-600 dark:hover:text-amber-400 sm:text-lg"
-                >
-                  <span>{item.title}</span>
-                  <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 opacity-60" />
-                </a>
+                <h3 className="font-editorial text-lg font-bold leading-snug text-foreground sm:text-xl">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-start gap-1.5 transition-colors hover:text-primary"
+                  >
+                    <span>{item.title}</span>
+                    <ExternalLink className="mt-1.5 h-3.5 w-3.5 shrink-0 opacity-45" />
+                  </a>
+                </h3>
 
                 {item.stakeholders && item.stakeholders.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                     <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="font-semibold text-foreground/80">相关方：</span>
+                    <span className="font-medium text-foreground/80">核心相关方：</span>
                     {item.stakeholders.map((actor) => (
                       <Badge key={actor} variant="slate">
                         {actor}
@@ -87,36 +92,34 @@ export function WorldNewsSection({ items }: WorldNewsSectionProps) {
                   </div>
                 )}
 
-                {/* Structured separation: Facts vs Perspectives vs AI Analysis */}
-                <div className="space-y-2.5">
-                  <div className="rounded-lg border border-border bg-card p-3.5">
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                {/* FT-style Facts / Perspectives / Analysis Separation */}
+                <div className="space-y-3">
+                  <div>
+                    <div className="mb-1 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#1F6F54] dark:text-[#4CB38D]">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
                       已确认事实 · CONFIRMED FACTS
                     </div>
-                    <p className="text-sm leading-relaxed text-foreground/90">
+                    <p className="text-sm leading-[1.85] text-foreground/90 sm:text-[15px]">
                       {item.summary}
                     </p>
                   </div>
 
                   {item.perspectives && (
-                    <div className="rounded-lg border border-border bg-muted/40 p-3.5">
-                      <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                        <MessageSquareQuote className="h-3.5 w-3.5 text-indigo-500" />
-                        各方立场与回应 · PERSPECTIVES
+                    <div className="border-l-2 border-border pl-3.5 py-1 text-xs leading-relaxed text-muted-foreground sm:text-[13.5px]">
+                      <div className="mb-0.5 inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-foreground/75">
+                        <MessageSquareQuote className="h-3.5 w-3.5" />
+                        各方立场与回应
                       </div>
-                      <p className="text-xs leading-relaxed text-foreground/85 sm:text-sm">
-                        {item.perspectives}
-                      </p>
+                      <p className="text-foreground/80">{item.perspectives}</p>
                     </div>
                   )}
 
-                  <div className="rounded-lg border-l-[3px] border-amber-500 bg-amber-50/75 p-3.5 dark:bg-amber-500/10">
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
-                      <Radar className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                      AI 潜在影响分析 · ANALYSIS
+                  <div className="border-l-2 border-[#A6622B] bg-secondary/35 py-3 pr-4 pl-4 dark:border-[#D99757]">
+                    <div className="mb-1 flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#A6622B] dark:text-[#D99757]">
+                      <Radar className="h-3.5 w-3.5" />
+                      AI 潜在影响研判 · ANALYSIS
                     </div>
-                    <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
+                    <p className="text-xs leading-relaxed text-foreground/88 sm:text-[13.5px]">
                       {item.impact}
                     </p>
                   </div>
@@ -126,20 +129,22 @@ export function WorldNewsSection({ items }: WorldNewsSectionProps) {
                   <Accordion
                     type="single"
                     collapsible
-                    className="rounded-xl border border-border/80 bg-muted/25 px-3.5"
+                    className="rounded-lg border border-border/80 bg-secondary/25 px-3.5"
                   >
                     <AccordionItem value="world-context">
-                      <AccordionTrigger>展开事件背景与后续关注节点</AccordionTrigger>
-                      <AccordionContent className="space-y-2 text-xs sm:text-sm">
+                      <AccordionTrigger className="py-2.5 text-xs font-semibold text-foreground/85">
+                        展开事件背景与后续关注节点
+                      </AccordionTrigger>
+                      <AccordionContent className="space-y-2 text-xs sm:text-[13.5px]">
                         {item.background && (
                           <div className="leading-relaxed text-foreground/85">
-                            <span className="font-bold text-foreground">事件背景：</span>
+                            <span className="font-semibold text-foreground">事件背景：</span>
                             {item.background}
                           </div>
                         )}
                         {item.followUp && (
                           <div className="leading-relaxed text-muted-foreground">
-                            <span className="font-bold text-foreground/90">后续关注：</span>
+                            <span className="font-semibold text-foreground/90">后续关注：</span>
                             {item.followUp}
                           </div>
                         )}
@@ -160,13 +165,13 @@ export function WorldNewsSection({ items }: WorldNewsSectionProps) {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-bold text-amber-700 hover:underline dark:text-amber-400"
+                    className="text-xs font-semibold text-[#A6622B] hover:underline dark:text-[#D99757]"
                   >
                     查看原始报道 →
                   </a>
                 </div>
-              </CardContent>
-            </Card>
+              </article>
+            </AnimatedContent>
           );
         })}
       </div>

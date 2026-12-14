@@ -14,14 +14,18 @@ export interface TrendChartProps {
 }
 
 export function TrendChart({ github, counts, repoTrends }: TrendChartProps) {
-  const hasTodayStars = github.some((g) => (g.todayStars ?? 0) > 0);
-  const rankedGithub = [...github]
-    .sort((a, b) =>
-      hasTodayStars
-        ? (b.todayStars ?? 0) - (a.todayStars ?? 0)
-        : (b.stars ?? 0) - (a.stars ?? 0)
-    )
+  const growingRepos = [...github]
+    .filter((g) => (g.todayStars ?? 0) > 0)
+    .sort((a, b) => (b.todayStars ?? 0) - (a.todayStars ?? 0))
     .slice(0, 5);
+
+  const hasTodayStars = growingRepos.length > 0;
+  const rankedGithub = hasTodayStars
+    ? growingRepos
+    : [...github]
+        .filter((g) => (g.stars ?? 0) > 0)
+        .sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0))
+        .slice(0, 5);
 
   const maxMetric = Math.max(
     1,

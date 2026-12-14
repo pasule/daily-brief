@@ -64,19 +64,20 @@ export function DigestDetailPage({
     return (
       <Card className="mx-auto max-w-xl border-dashed">
         <CardContent className="space-y-4 p-10 text-center">
-          <h1 className="text-2xl font-extrabold text-foreground">
+          <h1 className="font-editorial text-2xl font-bold text-foreground">
             404 · 未找到 {date} 的简报
           </h1>
           <p className="text-sm text-muted-foreground">
-            {error || `尚未找到日期为 ${date} 的简报归档，请检查日期格式（YYYY-MM-DD）或浏览历史目录。`}
+            {error || `尚未找到日期为 ${date} 的简报归档，请检查日期格式（YYYY-MM-DD）或浏览往期目录。`}
           </p>
           <div className="flex justify-center gap-3">
-            <Button type="button" onClick={() => onNavigate("/")}>
-              返回最新一期
+            <Button type="button" className="rounded-full" onClick={() => onNavigate("/")}>
+              返回今日头版
             </Button>
             <Button
               type="button"
               variant="outline"
+              className="rounded-full"
               onClick={() => onNavigate("/archive")}
             >
               浏览全部归档

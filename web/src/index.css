@@ -3,6 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -38,63 +39,68 @@
   --color-chart-5: var(--chart-5);
 }
 
-/* Design tokens aligned with docs/架构.md:
-   #0F172A primary slate | #6366F1 indigo brand | #10B981 emerald growth | #0EA5E9 sky tech | #F59E0B amber highlight | #F8FAFC bg | #64748B muted */
+/* Editorial Warm Paper Palette (Stripe Press × Financial Times × Morning Brew) */
 :root {
-  --radius: 0.75rem;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --radius: 0.625rem;
+  --background: #fbf9f5;
+  --foreground: #171614;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #171614;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #eef2ff;
-  --accent-foreground: #4338ca;
-  --destructive: #ef4444;
+  --popover-foreground: #171614;
+  --primary: #a63d2f;
+  --primary-foreground: #fbf9f5;
+  --secondary: #f3efe6;
+  --secondary-foreground: #171614;
+  --muted: #f3efe6;
+  --muted-foreground: #666159;
+  --accent: #f6ebe8;
+  --accent-foreground: #8f3023;
+  --destructive: #c43d2d;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #6366f1;
+  --border: #e5dfd3;
+  --input: #dfd8ca;
+  --ring: #a63d2f;
 
-  --chart-1: #6366f1;
-  --chart-2: #10b981;
-  --chart-3: #0ea5e9;
-  --chart-4: #f59e0b;
-  --chart-5: #8b5cf6;
+  --chart-1: #2b4c7e;
+  --chart-2: #1f6f54;
+  --chart-3: #246685;
+  --chart-4: #a6622b;
+  --chart-5: #7d4c7c;
+
+  --editorial-spotlight: rgba(166, 61, 47, 0.065);
+  --editorial-rule-strong: #171614;
 }
 
 .dark {
-  --background: #0b0f19;
-  --foreground: #f8fafc;
-  --card: #111827;
-  --card-foreground: #f8fafc;
-  --popover: #111827;
-  --popover-foreground: #f8fafc;
-  --primary: #818cf8;
-  --primary-foreground: #0f172a;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e1b4b;
-  --accent-foreground: #c7d2fe;
-  --destructive: #f87171;
-  --destructive-foreground: #0f172a;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #818cf8;
+  --background: #121110;
+  --foreground: #f2efe9;
+  --card: #191816;
+  --card-foreground: #f2efe9;
+  --popover: #191816;
+  --popover-foreground: #f2efe9;
+  --primary: #dd7767;
+  --primary-foreground: #121110;
+  --secondary: #23211d;
+  --secondary-foreground: #f2efe9;
+  --muted: #22201c;
+  --muted-foreground: #a0998f;
+  --accent: #2c1e1c;
+  --accent-foreground: #f0a092;
+  --destructive: #ef6a5b;
+  --destructive-foreground: #121110;
+  --border: #2c2924;
+  --input: #34302a;
+  --ring: #dd7767;
 
-  --chart-1: #818cf8;
-  --chart-2: #34d399;
-  --chart-3: #38bdf8;
-  --chart-4: #fbbf24;
-  --chart-5: #a78bfa;
+  --chart-1: #6f94cc;
+  --chart-2: #4cb38d;
+  --chart-3: #5aa5c7;
+  --chart-4: #d99757;
+  --chart-5: #b484b3;
+
+  --editorial-spotlight: rgba(221, 119, 103, 0.09);
+  --editorial-rule-strong: #e8e3d9;
 }
 
 @layer base {
@@ -107,7 +113,67 @@
   }
   body {
     @apply bg-background text-foreground;
-    line-height: 1.72;
+    line-height: 1.75;
+    background-image: radial-gradient(
+      rgba(23, 22, 20, 0.03) 1px,
+      transparent 0
+    );
+    background-size: 28px 28px;
+  }
+  .dark body {
+    background-image: radial-gradient(
+      rgba(242, 239, 233, 0.025) 1px,
+      transparent 0
+    );
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.editorial-double-rule {
+  border-top: 2px solid var(--editorial-rule-strong);
+  box-shadow: inset 0 3px 0 0 var(--background), inset 0 4px 0 0 var(--border);
+}
+
+@keyframes rb-shine {
+  0% {
+    background-position: 100%;
+  }
+  100% {
+    background-position: -100%;
+  }
+}
+
+.rb-shiny-text {
+  color: transparent;
+  background-image: linear-gradient(
+    115deg,
+    var(--primary) 38%,
+    #d69445 50%,
+    var(--primary) 62%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rb-shine 4.5s linear infinite;
+}
+
+.dark .rb-shiny-text {
+  background-image: linear-gradient(
+    115deg,
+    var(--primary) 38%,
+    #f5d2a4 50%,
+    var(--primary) 62%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-shiny-text {
+    animation: none;
+    color: var(--primary);
+    background-image: none;
   }
 }
 
