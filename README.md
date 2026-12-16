@@ -133,3 +133,4 @@ curl -X POST https://daily.yourdomain.com/api/admin/trigger \
 - **Google Gemini API**：注入 `GEMINI_API_KEY` 并将 `wrangler.jsonc` 中 `LLM_PROVIDER` 改为 `"gemini"`（失败时自动回退 Workers AI）。
 - **OpenAI / DeepSeek / OpenRouter 兼容接口**：将 `LLM_PROVIDER` 改为 `"openai-compatible"`，并配置 `OPENAI_API_KEY`、`OPENAI_BASE_URL`、`OPENAI_MODEL`。
 - **Resend 发信**：将 `EMAIL_PROVIDER` 改为 `"resend"`，并注入 `RESEND_API_KEY`。
+

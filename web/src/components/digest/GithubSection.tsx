@@ -150,7 +150,7 @@ export function GithubSection({ items }: GithubSectionProps) {
           );
           const growthPercent =
             item.growthRate !== undefined && item.growthRate > 0
-              ? Math.min(100, Math.round((item.growthRate / maxGrowth) * 100))
+              ? Math.max(6, Math.min(100, Math.round((item.growthRate / maxGrowth) * 100)))
               : 0;
 
           return (
@@ -221,11 +221,11 @@ export function GithubSection({ items }: GithubSectionProps) {
                   </div>
 
                   {/* Metrics Strip + @ui-sdk/react/meter */}
-                  <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-secondary/40 p-4 sm:grid-cols-4">
-                    <div>
+                  <div className="grid grid-cols-2 gap-x-5 gap-y-3.5 rounded-lg border border-border bg-secondary/40 p-4 sm:grid-cols-4">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                        <Star className="h-3.5 w-3.5 text-[#A6622B] dark:text-[#D99757]" />
-                        累计 Stars
+                        <Star className="h-3.5 w-3.5 shrink-0 text-[#A6622B] dark:text-[#D99757]" />
+                        <span className="truncate">累计 Stars</span>
                       </div>
                       <div className="mt-1 font-mono text-lg font-bold text-foreground sm:text-xl">
                         {item.stars !== undefined
@@ -234,20 +234,20 @@ export function GithubSection({ items }: GithubSectionProps) {
                       </div>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       {item.growthRate !== undefined && item.growthRate > 0 ? (
                         <Meter
                           value={growthPercent}
                           min={0}
                           max={100}
-                          className="space-y-1.5"
+                          className="w-full min-w-0 space-y-2.5"
                         >
-                          <div className="flex items-center justify-between text-xs">
-                            <MeterLabel className="flex items-center gap-1 font-medium text-muted-foreground">
-                              <TrendingUp className="h-3.5 w-3.5 text-[#1F6F54] dark:text-[#4CB38D]" />
-                              日增速
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <MeterLabel className="flex shrink-0 items-center gap-1 font-medium text-muted-foreground">
+                              <TrendingUp className="h-3.5 w-3.5 shrink-0 text-[#1F6F54] dark:text-[#4CB38D]" />
+                              <span>日增速</span>
                             </MeterLabel>
-                            <MeterValue className="font-mono font-bold text-[#1F6F54] dark:text-[#4CB38D]">
+                            <MeterValue className="shrink-0 font-mono font-bold text-[#1F6F54] dark:text-[#4CB38D]">
                               {() => `${item.growthRate}%`}
                             </MeterValue>
                           </div>
@@ -258,8 +258,8 @@ export function GithubSection({ items }: GithubSectionProps) {
                       ) : (
                         <>
                           <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                            <GitFork className="h-3.5 w-3.5 text-[#2B4C7E] dark:text-[#6F94CC]" />
-                            Forks
+                            <GitFork className="h-3.5 w-3.5 shrink-0 text-[#2B4C7E] dark:text-[#6F94CC]" />
+                            <span className="truncate">Forks</span>
                           </div>
                           <div className="mt-1 font-mono text-lg font-bold text-foreground sm:text-xl">
                             {item.forks !== undefined
@@ -270,20 +270,20 @@ export function GithubSection({ items }: GithubSectionProps) {
                       )}
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                        <Code2 className="h-3.5 w-3.5 text-[#246685] dark:text-[#5AA5C7]" />
-                        主要语言
+                        <Code2 className="h-3.5 w-3.5 shrink-0 text-[#246685] dark:text-[#5AA5C7]" />
+                        <span className="truncate">主要语言</span>
                       </div>
-                      <div className="mt-1 text-base font-bold text-[#246685] dark:text-[#5AA5C7]">
+                      <div className="mt-1 truncate text-base font-bold text-[#246685] dark:text-[#5AA5C7]">
                         {item.language || "多语言"}
                       </div>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                        <Scale className="h-3.5 w-3.5 text-muted-foreground" />
-                        开源协议 / 来源
+                        <Scale className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate">开源协议 / 来源</span>
                       </div>
                       <div className="mt-1 truncate text-base font-semibold text-foreground/90">
                         {item.license || item.source}

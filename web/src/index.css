@@ -536,12 +536,27 @@ html[data-font-family="system"] {
     transform: translateX(1.2rem);
   }
 
-  /* Meter */
+  /* Meter (override @ui-sdk/core/web.css default min-width: 12rem and 2-col grid) */
+  [data-slot="meter"] {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 0;
+  }
+
+  [data-slot="meter-label"],
+  [data-slot="meter-value"] {
+    font-size: inherit;
+  }
+
   [data-slot="meter-track"] {
+    position: relative;
     height: 0.42rem;
     width: 100%;
+    min-width: 0;
     border-radius: 999px;
-    background: var(--secondary);
+    background: color-mix(in srgb, var(--border) 68%, var(--secondary));
     overflow: hidden;
   }
 
